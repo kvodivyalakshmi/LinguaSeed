@@ -22,3 +22,7 @@ Use one payload per revision matching its entry kind. Enforce revision numbers u
 Use draft, submitted, approved, and rejected states. Append the review decision and update the state in one transaction. Publish a pack and its approved, same-language revision references atomically. Sort exported records deterministically before hashing. Restrict raw conversation access and exclude private provenance from public packs.
 
 Index revision lookups by entry and state and retrieval by language, direction, and normalized form. Add lexical indexing based on query behavior and supported scripts.
+
+## Stage 02 language table
+
+Revision `0001` creates the `languages` table. It stores UUIDs as strings, a unique Unicode slug, name, optional native name, code, country, region, optional description, an ordered JSON list of writing scripts, and UTC timestamps formatted as ISO 8601 strings. The API requires at least one distinct script. The knowledge counts are zero-valued API fields until the planned knowledge tables exist. The remaining schema above describes later work.

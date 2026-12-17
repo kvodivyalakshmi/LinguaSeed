@@ -129,4 +129,10 @@ The follow-up set the project location to `C:\Users\91999\Desktop\Projects\Lingu
 
 ## Model
 
-See [model usage](model-usage.md). The existing screenshot records the selected model and reasoning effort. The model log distinguishes model selection from per-turn attribution.
+The Codex capture records selection of `gpt-6.2-sol` with medium reasoning effort. See the [model usage log](model-usage.md) for attribution limits.
+
+## Screenshot
+
+![Stage 01 Codex terminal showing gpt-6.2-sol selected with medium reasoning effort](screenshots/stage-01/01-model-selection.png)
+
+*Codex model selection during Stage 01 planning and initialization.*

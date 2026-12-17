@@ -1,0 +1,58 @@
+export type Registration = {
+  name: string
+  native_name?: string
+  code?: string
+  country?: string
+  region?: string
+  description?: string
+  scripts: string[]
+}
+
+export type Language = Omit<Registration, 'native_name' | 'code' | 'country' | 'region' | 'description'> & {
+  native_name: string | null
+  code: string | null
+  country: string | null
+  region: string | null
+  description: string | null
+  id: string
+  slug: string
+  created_at: string
+  updated_at: string
+  vocabulary_count: number
+  sentence_count: number
+  grammar_rule_count: number
+}
+
+const base = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
+
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  let response: Response
+  try {
+    response = await fetch(base + '/api' + path, options)
+  } catch {
+    throw new Error('Could not reach the registry. Check that the API is running and try again.')
+  }
+  if (!response.ok) {
+    const body = await response.json().catch(() => null)
+    const detail = body?.detail
+    if (Array.isArray(detail)) {
+      const messages = detail.map((issue) => {
+        const field = issue.loc?.[1]?.replaceAll('_', ' ')
+        return field ? `${field}: ${issue.msg}` : issue.msg
+      })
+      throw new Error(messages.join(' ') || 'Check the registration fields and try again.')
+    }
+    throw new Error(typeof detail === 'string' ? detail : 'The registry could not complete the request.')
+  }
+  return response.json()
+}
+
+export const registry = {
+  list: () => request<Language[]>('/languages'),
+  get: (id: string) => request<Language>('/languages/' + encodeURIComponent(id)),
+  register: (data: Registration) => request<Language>('/languages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  }),
+}

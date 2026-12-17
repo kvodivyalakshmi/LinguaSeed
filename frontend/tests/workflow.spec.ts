@@ -1,0 +1,31 @@
+import { expect, test } from '@playwright/test'
+
+test('registers a language on desktop and verifies the mobile registry', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Every language deserves a place in AI.' })).toBeVisible()
+  await expect.poll(() => page.locator('.hero-art').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  await page.getByRole('link', { name: 'Start Teaching' }).click()
+  await expect(page.getByRole('heading', { name: 'No languages registered yet' })).toBeVisible()
+  await page.getByRole('link', { name: 'Add New Language' }).click()
+  await page.getByLabel(/language name/i).fill('Browser Fixture Alpha')
+  await page.getByLabel(/native name/i).fill('துளிர்')
+  await page.getByRole('checkbox', { name: 'Latin' }).check()
+  await page.getByLabel('Custom script').fill('Fixture Script')
+  await page.getByRole('button', { name: 'Add script' }).click()
+  await page.getByRole('button', { name: 'Register language' }).click()
+  await expect(page.getByRole('status')).toContainText('registered successfully')
+  await expect(page.getByRole('heading', { name: 'Browser Fixture Alpha' })).toBeVisible()
+  await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(6)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Browser Fixture Alpha' })).toBeVisible()
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.getByRole('link', { name: 'Language registry' }).click()
+  await expect(page.getByText('1 registered language', { exact: true })).toBeVisible()
+  await expect(page.getByText('Fixture Script', { exact: true })).toBeVisible()
+  await page.getByRole('searchbox').fill('Fixture Script')
+  await expect(page.getByRole('link', { name: /View Language: Browser Fixture Alpha/ })).toBeVisible()
+  for (const path of ['/languages', '/languages/new', '/']) {
+    await page.goto(path)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  }
+})
