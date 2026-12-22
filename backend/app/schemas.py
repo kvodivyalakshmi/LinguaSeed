@@ -57,3 +57,8 @@ class LanguageRead(LanguageCreate):
     vocabulary_count: int = 0
     sentence_count: int = 0
     grammar_rule_count: int = 0
+
+    pending_count: int = 0
+    approved_count: int = 0
+    ready_count: int = 0
+    needs_confirmation_count: int = 0

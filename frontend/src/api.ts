@@ -21,11 +21,15 @@ export type Language = Omit<Registration, 'native_name' | 'code' | 'country' | '
   vocabulary_count: number
   sentence_count: number
   grammar_rule_count: number
+  pending_count: number
+  approved_count: number
+  ready_count: number
+  needs_confirmation_count: number
 }
 
 const base = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+export async function request<T>(path: string, options?: RequestInit): Promise<T> {
   let response: Response
   try {
     response = await fetch(base + '/api' + path, options)

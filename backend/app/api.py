@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from .knowledge.repository import KnowledgeRepository
 from .repositories import DuplicateSlug, LanguageRepository
 from .schemas import LanguageCreate, LanguageRead
 from .services import LanguageService
@@ -34,7 +35,12 @@ def register_language(payload: LanguageCreate, service: Service):
 
 @router.get("/languages", response_model=list[LanguageRead])
 def list_languages(service: Service):
-    return service.list()
+    languages = service.list()
+    counts = KnowledgeRepository(service.repository.session).stats([language.id for language in languages])
+    return [
+        LanguageRead.model_validate(language).model_copy(update=counts[language.id].model_dump())
+        for language in languages
+    ]
 
 
 @router.get("/languages/{language_id}", response_model=LanguageRead)
@@ -42,4 +48,5 @@ def get_language(language_id: UUID, service: Service):
     language = service.get(language_id)
     if language is None:
         raise HTTPException(404, "Language not found.")
-    return language
+    counts = KnowledgeRepository(service.repository.session).stats([language.id])[language.id]
+    return LanguageRead.model_validate(language).model_copy(update=counts.model_dump())

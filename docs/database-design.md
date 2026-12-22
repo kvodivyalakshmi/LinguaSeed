@@ -25,4 +25,28 @@ Index revision lookups by entry and state and retrieval by language, direction, 
 
 ## Stage 02 language table
 
-Revision `0001` creates the `languages` table. It stores UUIDs as strings, a unique Unicode slug, name, optional native name, code, country, region, optional description, an ordered JSON list of writing scripts, and UTC timestamps formatted as ISO 8601 strings. The API requires at least one distinct script. The knowledge counts are zero-valued API fields until the planned knowledge tables exist. The remaining schema above describes later work.
+Revision `0001` creates the `languages` table. It stores UUIDs as strings, a unique Unicode slug, name, optional native name, code, country, region, optional description, an ordered JSON list of writing scripts, and UTC timestamps formatted as ISO 8601 strings. The API requires at least one distinct script. Stage 03A replaces the initial zero-valued knowledge counts with totals from current knowledge revisions.
+
+## Stage 03A structured knowledge
+
+Alembic revision `0002` adds these relations. The Stage 02 language table provides language identity and scripts.
+
+| Table | Responsibility |
+| --- | --- |
+| `knowledge_entries` | Stable entry ID, language, kind, current revision number, timestamps, and a unique content fingerprint per language and kind. |
+| `knowledge_revisions` | Original Unicode content, normalized search text, script, meaning, category, context, pronunciation, grammar description, notes, review state, and optional predecessor and correction reason. Each entry and revision number pair is unique. |
+| `knowledge_contributions` | Source type, contributor reference, source name and URL, licence, dataset version, original imported value, and import batch reference. Each revision links to its submission. |
+| `knowledge_forms` | Ordered additional meanings, bilingual examples, and typed spelling, expression, transliteration, synonym, or inflection relationships. |
+| `knowledge_attributes` | Optional key-value pairs, unique per revision and key. |
+
+The duplicate key normalizes primary text, script, meanings, category, usage context, formality, dialect, and grammatical attributes. Grammar rules also include their explanation, pattern, and exceptions in the duplicate key. Distinct meanings and contexts can coexist. Add alternatives and examples to an existing entry using a correction.
+
+Stage 03A recorded draft, pending review, approved, rejected, and superseded states. The Stage 03A.1 migration adds personal confirmation below. Contributor drafts live in the form, and counts use the current revision of each logical entry.
+
+## Stage 03A.1 personal confirmation
+
+Migration `0003` extends the revision status constraint with `self_confirmed` and adds nullable `confirmed_at` and `superseded_from_status` columns. Legacy rows retain their previous content, source, status and relationships. The online SQLite batch migration copies the referenced revision table in a transaction with foreign-key enforcement suspended on the migration connection. Foreign-key validation runs before commit.
+
+Manual saves and corrections write `self_confirmed` with a UTC timestamp. Corrections retain the predecessor’s prior state and timestamp in history. A confirmation of a current pending or draft revision records the timestamp on that revision and preserves its source and revision number. Conditional revision updates reject stale operations.
+
+AI eligibility comprises current revisions in either `self_confirmed` or `approved` state. `ready_count` counts them. `needs_confirmation_count` counts current pending or draft revisions. Legacy `pending_count` and `approved_count` remain separate compatibility fields. Approved knowledge and self-confirmed personal knowledge have distinct stored states.

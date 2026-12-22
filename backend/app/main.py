@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .api import router
+from .knowledge.api import router as knowledge_router
 from .config import allowed_origins, database_url
 from .database import build_engine
 
@@ -18,7 +19,7 @@ def create_app() -> FastAPI:
         finally:
             engine.dispose()
 
-    app = FastAPI(title="LinguaSeed AI", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="LinguaSeed AI", version="0.3.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins(),
@@ -26,6 +27,7 @@ def create_app() -> FastAPI:
         allow_headers=["Content-Type"],
     )
     app.include_router(router)
+    app.include_router(knowledge_router)
     return app
 
 

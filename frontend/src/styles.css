@@ -101,3 +101,23 @@ footer { border-top: 1px solid var(--line); padding-block: 1.15rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+.registration select { display: block; width: 100%; margin-top: .3rem; padding: .65rem .7rem; border: 1px solid #98aa9b; border-radius: .55rem; font-weight: 400; background: var(--paper); }
+.teaching-panel { max-width: 810px; }
+.teaching-options { border-top: 1px solid var(--line); padding-top: .8rem; }
+.teaching-options summary, .teaching-panel summary { cursor: pointer; font-weight: 650; }
+.teaching-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .5rem; }
+.teaching-group { display: grid; gap: .65rem; padding: .85rem; border: 1px solid var(--line); border-radius: .6rem; }
+.teaching-group legend { padding-inline: .3rem; }
+.knowledge-nav { flex-wrap: wrap; }
+.knowledge-summary { display: grid; gap: .65rem; overflow-wrap: anywhere; }
+.knowledge-summary dd, .knowledge-summary li, .knowledge-text { white-space: pre-wrap; }
+.knowledge-summary .knowledge-text { font-family: Georgia, serif; font-size: clamp(1.6rem, 4vw, 2.6rem); line-height: 1.15; color: #16372b; }
+.knowledge-list { list-style: disc; padding-left: 1.2rem; }
+.knowledge-source { border-top: 1px solid var(--line); padding-top: .65rem; }
+.knowledge-source h3 { display: flex; align-items: center; gap: .45rem; }
+.status-badge { display: inline-block; border-radius: .5rem; background: #e8ece8; color: #384840; font-size: .85rem; font-weight: 650; padding: .12rem .5rem; }
+.status-draft, .status-pending_review { background: #f6ebcd; color: #624b16; }
+.status-self_confirmed, .status-approved { background: #d8ece1; color: #164c37; }
+.status-rejected { background: #f6dfd9; color: #852c24; }
+.teaching-panel .error { color: #992a27; }

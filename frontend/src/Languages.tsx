@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { Language, registry } from './api'
 
-function useRegistryResource<T>(key: string, load: (key: string) => Promise<T>) {
+export function useRegistryResource<T>(key: string, load: (key: string) => Promise<T>) {
   const [result, setResult] = useState<{ key: string; data?: T; error?: string }>()
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
@@ -23,7 +23,7 @@ function useRegistryResource<T>(key: string, load: (key: string) => Promise<T>) 
   }
 }
 
-function LoadError({ message, retry }: { message: string; retry: () => void }) {
+export function LoadError({ message, retry }: { message: string; retry: () => void }) {
   return <div className="panel"><p role="alert">{message}</p><button className="button secondary mt-4" onClick={retry}>Try again</button></div>
 }
 
@@ -34,11 +34,20 @@ function ScriptTags({ scripts }: { scripts: string[] }) {
 }
 
 function Counts({ language }: { language: Language }) {
-  return <dl className="counts">
-    <div><dt>Vocabulary</dt><dd>{language.vocabulary_count}</dd></div>
-    <div><dt>Sentences</dt><dd>{language.sentence_count}</dd></div>
-    <div><dt>Grammar rules</dt><dd>{language.grammar_rule_count}</dd></div>
-  </dl>
+  const words = language.vocabulary_count
+  const sentences = language.sentence_count
+  const rules = language.grammar_rule_count
+  const needsConfirmation = language.needs_confirmation_count
+  return <>
+    <p className="muted mt-3">You have taught {words} {words === 1 ? 'word' : 'words'}, {sentences} {sentences === 1 ? 'sentence' : 'sentences'} and {rules} {rules === 1 ? 'grammar rule' : 'grammar rules'}.</p>
+    <dl className="counts">
+      <div><dt>Words</dt><dd>{words}</dd></div>
+      <div><dt>Sentences</dt><dd>{sentences}</dd></div>
+      <div><dt>Grammar rules</dt><dd>{rules}</dd></div>
+      <div><dt>Ready to use</dt><dd>{language.ready_count}</dd></div>
+      {needsConfirmation > 0 && <div><dt>Needs confirmation</dt><dd>{needsConfirmation}</dd></div>}
+    </dl>
+  </>
 }
 
 export function LanguageDashboard() {
@@ -54,7 +63,7 @@ export function LanguageDashboard() {
   return <section className="shell page">
     <div className="page-heading">
       <div><h1>Language registry</h1>
-        {params.get('intent') === 'teach' && <p>Choose or register a language to get ready to teach. Teaching tools are coming soon.</p>}
+        {params.get('intent') === 'teach' && <p>Choose or register a language to start teaching.</p>}
         {data && <p>{data.length} registered {data.length === 1 ? 'language' : 'languages'}</p>}
       </div>
       <Link className="button primary" to="/languages/new"><Plus size={18} /> Add New Language</Link>
@@ -84,9 +93,14 @@ export function LanguageDashboard() {
 }
 
 const features = [
-  ['Teach through Conversation', MessageCircle], ['Teach through Forms', FileText],
-  ['Vocabulary', BookOpen], ['Sentences', FileText], ['Grammar Rules', Braces],
-  ['Translation Playground', Translation],
+  ['Teach through Forms', FileText, 'teach'],
+  ['Vocabulary', BookOpen, 'knowledge/vocabulary'],
+  ['Sentences', FileText, 'knowledge/sentences'],
+  ['Grammar Rules', Braces, 'knowledge/grammar'],
+  ['Teach through Conversation', MessageCircle, null],
+  ['Translation Playground', Translation, null],
+  ['Import Dataset', FileText, null],
+  ['AI Grammar Discovery', Sprout, null],
 ] as const
 
 export function LanguageDetails() {
@@ -114,8 +128,8 @@ export function LanguageDetails() {
         <Counts language={data} />
       </div>
       <h2 className="mt-10 mb-4">Teaching and learning</h2>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map(([title, Icon]) =>
-        <article className="panel future" key={title}><Icon aria-hidden="true" size={21} /><h3>{title}</h3><span>Coming Soon</span></article>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map(([title, Icon, route]) =>
+        <article className="panel future" key={title}><Icon aria-hidden="true" size={21} /><h3>{title}</h3>{route ? <Link className="inline-link" to={`/languages/${id}/${route}`} aria-label={title}>Open <ArrowRight size={16} /></Link> : <span>Coming Soon</span>}</article>
       )}</div>
     </>}
   </section>

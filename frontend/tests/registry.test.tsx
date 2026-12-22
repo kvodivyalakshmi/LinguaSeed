@@ -8,7 +8,7 @@ const fixture = {
   id: 'a0d6534f-a204-4ee3-b43b-c63a3899e931', name: 'Fixture Alpha', native_name: 'துளிர்',
   slug: 'fixture-alpha', scripts: ['Latin', 'Fixture Script'], country: 'Fixture Country',
   created_at: '2026-12-17T00:00:00Z', updated_at: '2026-12-17T00:00:00Z',
-  vocabulary_count: 0, sentence_count: 0, grammar_rule_count: 0,
+  vocabulary_count: 0, sentence_count: 0, grammar_rule_count: 0, ready_count: 0, needs_confirmation_count: 0,
 }
 
 beforeEach(() => { vi.stubGlobal('scrollTo', vi.fn()) })
@@ -32,7 +32,7 @@ test('registers multiple scripts and shows the persisted result', async () => {
   await user.click(screen.getByRole('button', { name: 'Register language' }))
   expect(await screen.findByRole('heading', { name: fixture.name })).toBeTruthy()
   expect(screen.getByRole('status').textContent).toMatch(/registered successfully/i)
-  expect(screen.getAllByText('Coming Soon')).toHaveLength(6)
+  expect(screen.getAllByText('Coming Soon')).toHaveLength(4)
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ name: fixture.name, scripts: fixture.scripts })
 })
 
@@ -41,7 +41,7 @@ test('lists languages, shows counts and searches script names', async () => {
   const user = open('/languages')
   const card = await screen.findByRole('article')
   expect(within(card).getByRole('heading', { name: fixture.name })).toBeTruthy()
-  expect(within(card).getAllByText('0')).toHaveLength(3)
+  expect(within(card).getAllByText('0')).toHaveLength(4)
   await user.type(screen.getByRole('searchbox'), 'Fixture Script')
   expect(screen.getByRole('article')).toBeTruthy()
   await user.clear(screen.getByRole('searchbox'))
@@ -58,4 +58,14 @@ test('shows the duplicate registration message and keeps the form values', async
   await user.click(screen.getByRole('button', { name: 'Register language' }))
   expect((await screen.findByRole('alert')).textContent).toMatch(/already registered/)
   expect(input.value).toBe(fixture.name)
+})
+
+test('shows personal progress and outstanding confirmation from database counts', async () => {
+  const counts = { ...fixture, vocabulary_count: 10, sentence_count: 5, grammar_rule_count: 2, ready_count: 15, needs_confirmation_count: 2 }
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([counts])))
+  open('/languages')
+  const card = await screen.findByRole('article')
+  expect(within(card).getByText('You have taught 10 words, 5 sentences and 2 grammar rules.')).toBeTruthy()
+  expect(within(card).getByText('Ready to use').parentElement?.textContent).toBe('Ready to use15')
+  expect(within(card).getByText('Needs confirmation').parentElement?.textContent).toBe('Needs confirmation2')
 })
