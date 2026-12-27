@@ -29,6 +29,12 @@ export type Language = Omit<Registration, 'native_name' | 'code' | 'country' | '
 
 const base = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 
+export class RateLimitError extends Error {
+  constructor(message: string, readonly retryAfter?: number) {
+    super(message)
+  }
+}
+
 export async function request<T>(path: string, options?: RequestInit): Promise<T> {
   let response: Response
   try {
@@ -39,6 +45,12 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
   if (!response.ok) {
     const body = await response.json().catch(() => null)
     const detail = body?.detail
+    if (response.status === 429) {
+      const value = response.headers.get('Retry-After')?.trim()
+      const seconds = value && /^\d+$/.test(value) ? Number(value) : 0
+      throw new RateLimitError(typeof detail === 'string' ? detail : 'Request limit reached. Try again later.',
+        Number.isSafeInteger(seconds) && seconds > 0 ? seconds : undefined)
+    }
     if (Array.isArray(detail)) {
       const messages = detail.map((issue) => {
         const field = issue.loc?.[1]?.replaceAll('_', ' ')

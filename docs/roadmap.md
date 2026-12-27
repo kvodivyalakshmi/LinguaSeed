@@ -6,9 +6,12 @@
 | 02 Foundations | FastAPI, React, SQLite migrations, test runners, and language registration | [Complete](../evidence/stage-02-foundations.md) |
 | 03A Structured teaching | Vocabulary, sentences, grammar forms, knowledge browsing, and corrections | [Complete](../evidence/stage-03a-structured-teaching.md) |
 | 03A.1 Personal learning | Immediate self-confirmation, legacy confirmation, eligible knowledge, and personal progress | [Complete](../evidence/stage-03a1-personal-learning.md) |
-| 03B Conversational AI teaching | Teach naturally through conversation and explicitly confirm suggestions | Future |
-| 03C AI-assisted knowledge extraction and grammar pattern discovery | Extract structured drafts and discover candidate grammar patterns for speaker confirmation | Future |
-| 04 Translation, sentence prediction and human corrections | Use confirmed knowledge to generate candidates and incorporate speaker feedback | Future |
+| 03B Conversational AI teaching | Teach naturally through conversation and explicitly confirm suggestions | [Complete](../evidence/stage-03b-conversational-ai.md) |
+| 03B.1 Conversation improvements | Multi-lesson review, contextual replies and confirmed knowledge recall | [Complete](../evidence/stage-03b1-conversation-improvements.md) |
+| 03C Conversational reasoning and active learning | Grounded sentence construction, translation attempts, grammar hypotheses and speaker feedback | [Complete](../evidence/stage-03c-active-learning.md) |
+| 03C.1 Semantic reasoning | Contextual intent, grounded explanations, constrained generation and follow-ups | [Complete](../evidence/stage-03c1-semantic-reasoning.md) |
+| 03C.2 Free-tier reliability | Local recall and rate-limit recovery | [Complete](../evidence/stage-03c1-semantic-reasoning.md#stage-03c2-free-tier-reliability-refinement) |
+| 04 Translation and evaluation | Extend the conversational prototype into a translation workspace and evaluate predictions with speaker-reviewed cases | Future |
 | 05 MCP integration and evaluation | Expose scoped knowledge tools and measure results with speaker-reviewed cases | Future |
 | 06 Deployment, evidence consolidation and competition submission | Verify safe deployment or runnable release, repository, evidence, and submission | Future |
 

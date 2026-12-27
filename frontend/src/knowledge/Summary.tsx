@@ -15,7 +15,7 @@ export function StatusBadge({ status }: { status: Status }) {
   return <span className={'status-badge status-' + status}>{statusLabels[status]}</span>
 }
 
-export function Summary({ value, kind }: { value: Content | Revision; kind: Kind }) {
+export function Summary({ value, kind, conversation }: { value: Content | Revision; kind: Kind; conversation?: boolean }) {
   const details = [
     [kind === 'vocabulary' ? 'Part of speech' : 'Category', value.category],
     ['Pronunciation or transliteration', value.pronunciation], ['Context', value.context],
@@ -51,7 +51,7 @@ export function Summary({ value, kind }: { value: Content | Revision; kind: Kind
     </div>}
     <div className="knowledge-source">
       <h3><BookOpen size={17} aria-hidden="true" /> Source</h3>
-      <p>{'source_type' in value.source ? String(value.source.source_type).replaceAll('_', ' ') : 'Manual form'}
+      <p>{conversation ? 'Conversation' : 'source_type' in value.source ? String(value.source.source_type).replaceAll('_', ' ') : 'Manual form'}
         {value.source.source_name && ' · ' + value.source.source_name}
       </p>
       {value.source.licence && <p>Licence {value.source.licence}</p>}

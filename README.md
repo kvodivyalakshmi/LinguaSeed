@@ -2,9 +2,9 @@
 
 **Every language deserves a place in AI.**
 
-LinguaSeed AI is a personal, human-teachable language extension platform for underrepresented languages. A native speaker can teach vocabulary, sentences, and grammar through structured forms, confirm the material, and correct it over time. Natural conversation is planned. Sourashtra is the first proof of concept, and additional languages are configured at runtime.
+LinguaSeed AI is a personal, human-teachable language extension platform for underrepresented languages. A native speaker can teach vocabulary, sentences, and grammar through structured forms, confirm the material, and correct it over time. Speakers can also teach through conversation with a Groq-powered learner. Sourashtra is the first proof of concept, and additional languages are configured at runtime.
 
-Stage 03A.1 simplifies the local structured teaching workflow. Review and save a word, sentence, or rule to make it immediately ready for personal use. Older unconfirmed entries can be confirmed explicitly. Browse your knowledge, correct entries, and inspect earlier revisions.
+Stage 03C.1 adds semantic intent, contextual follow-ups and explanations to conversational teaching. Review and save a word, sentence, or rule to make it immediately ready for personal use. Older unconfirmed entries can be confirmed explicitly. Browse your knowledge, correct entries, and inspect earlier revisions.
 
 | Path | Purpose |
 | --- | --- |
@@ -45,9 +45,25 @@ npm.cmd run dev -- --host 127.0.0.1
 
 Open the [local website](http://127.0.0.1:5173) and [Swagger UI](http://127.0.0.1:8000/docs). SQLite defaults to `local-data/linguaseed.sqlite3`. Set `LINGUASEED_DB_PATH` before running both Alembic and Uvicorn to use another database. The API accepts the localhost Vite development and preview origins by default. Customize them with comma-separated `LINGUASEED_CORS_ORIGINS`. Set `VITE_API_URL` before running Vite to point the UI at a different API origin.
 
+## Teach through Conversation
+
+Open a language profile and choose **Teach through Conversation**. Share one or more words, sentences or rules. Reply to the learner’s question, then check the drafts. You can keep teaching before confirming. **Edit** opens the teaching form in the chat. **Confirm and Save** makes the entry self-confirmed. **Cancel** discards the selected draft. For multiple lessons, choose **Confirm individually** or **Confirm All** to save all ready cards. Ask “What have I taught you so far?” to see confirmed lessons across conversations. Use **New conversation** to start another lesson. History belongs to the selected language.
+
+Ask for a sentence using a particular word, then ask for another example or why the learner used a form. The learner uses the previous goal and supporting revisions. Ask **Create five new sentences from my lessons** or **Translate** followed by an English phrase. The learner labels confirmed matches, rule-based predictions and AI predictions separately. Expand **Supporting knowledge** to see the source revisions. If there are too few new sentences, the learner reports the shortfall and may include confirmed examples.
+
+Use **Correct**, **Needs correction**, **Alternative expression** or **Skip**. Review the proposed wording and meaning before choosing **Confirm and Save**. A confirmed correction is available in a new conversation. You can also ask **Find grammar patterns** to review hypotheses from comparable examples.
+
+For local construction, save a grammar rule with a single slot such as `[noun]`, `[verb]` or `[adjective]`. Supply a matching English pattern or a bilingual example with a confirmed word in that slot. The vocabulary category and script must match. The learner treats the pattern as plain text.
+
+For chat, copy `backend/.env.example` to `backend/.env` if the file is absent. Set `GROQ_API_KEY` there and optionally set `GROQ_MODEL`. The default is `openai/gpt-oss-120b`. The backend reads the file on each turn. Keep it private. Forms work without a Groq account.
+
+Conversation history and drafts stay in local SQLite. Common recall questions use local confirmed knowledge. Exact matches and supported rules work locally. For provider turns, Groq receives the language name, scripts, message, up to ten recent messages, the active topic and clarification, up to four draft summaries, five recent predictions and a bounded selection of confirmed entries. Use the form for material you want to keep entirely local. Only share material you have permission to process.
+
 ## Verification
 
 From `backend/`, run `& .\.venv\Scripts\python.exe -m pytest -q`. From `frontend/`, run `npm.cmd run typecheck`, `npm.cmd run build`, and `npm.cmd test`. Run `npm.cmd run test:e2e` from `frontend/` for Edge browser tests. The runner starts isolated servers on ports 5193 and 8093 using a disposable SQLite database. The permanent development servers can continue running. Run `npm.cmd run evidence:capture` to capture the competition gallery. See the [evidence capture instructions](evidence/README.md#automated-evidence-capture).
+
+Run `npm.cmd run evidence:capture -- stage-03c1.spec.ts` for the [semantic reasoning gallery](evidence/stage-03c1-semantic-reasoning.md#automated-gallery). Run `npm.cmd run evidence:capture -- stage-03c.spec.ts` for the [Stage 03C prediction and feedback gallery](evidence/stage-03c-active-learning.md#automated-gallery). Run `npm.cmd run evidence:capture -- stage-03b1.spec.ts` for the multi-lesson gallery. See the [Stage 03B.1 report](evidence/stage-03b1-conversation-improvements.md). The isolated Edge runner uses a fictional provider and a temporary database. See the [Stage 03B report](evidence/stage-03b-conversational-ai.md).
 
 ## Structured teaching and knowledge API
 
@@ -55,14 +71,15 @@ On a language profile, choose **Teach through Forms** or open **Vocabulary**, **
 
 The base route is `/api/languages/{language_id}`. Use GET and POST on `/knowledge/{kind}`, where kind is `vocabulary`, `sentences`, or `grammar`. GET `/knowledge/{kind}/{entry_id}` returns the current entry. GET and POST on its `/revisions` route list history and create a correction. POST to the entry’s `/confirm` route with `expected_revision` to self-confirm an existing pending entry. GET `/knowledge-stats` returns current counts, including `ready_count` and `needs_confirmation_count`.
 
-The list accepts `page`, `page_size`, `search`, `script`, `status`, and `category`. Status filters include `self_confirmed`, `approved`, `ready`, and `needs_confirmation`. Corrections and legacy confirmations include `expected_revision` to protect against changes to a newer revision. The reusable `KnowledgeService.eligible_for_ai(language_id, kind=None)` selects current confirmed knowledge for future AI integrations. Keep the local single-user prototype bound to loopback and upgrade the SQLite database to Alembic head before starting the API. An authenticated access model is future work.
+The list accepts `page`, `page_size`, `search`, `script`, `status`, and `category`. Status filters include `self_confirmed`, `approved`, `ready`, and `needs_confirmation`. Corrections and legacy confirmations include `expected_revision` to protect against changes to a newer revision. The reusable `KnowledgeService.eligible_for_ai(language_id, kind=None)` selects current confirmed knowledge for conversation retrieval. Keep the local single-user prototype bound to loopback and upgrade the SQLite database to Alembic head before starting the API. An authenticated access model is future work.
 
 ### Windows Command Prompt
 
-Backend, from the repository root
+Backend, from the repository root with the virtual environment already created. Run `python -m venv .venv` in backend for a fresh installation.
 
 ```bat
 cd backend
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .venv\Scripts\python.exe -m alembic upgrade head
 .venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
@@ -71,5 +88,6 @@ Frontend, from the repository root in another terminal
 
 ```bat
 cd frontend
+npm.cmd ci
 npm.cmd run dev -- --host 127.0.0.1
 ```

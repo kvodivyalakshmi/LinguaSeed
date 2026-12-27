@@ -75,7 +75,8 @@ def entry_read(entry: KnowledgeEntry, revision: EntryRevision) -> EntryRead:
 
 
 class KnowledgeService:
-    def __init__(self, repository: KnowledgeRepository):
+    def __init__(self, repository: KnowledgeRepository, *, source_type: str = "manual_form"):
+        self.source_type = source_type
         self.repository = repository
 
     def create(self, language: Language, kind: Kind, data: KnowledgeInput) -> EntryRead:
@@ -143,8 +144,7 @@ class KnowledgeService:
             examples.append(example.model_copy(update={"script": example_script}))
         return data.model_copy(update={"script": script, "variants": variants, "examples": examples})
 
-    @staticmethod
-    def _revision(entry, data, now, previous=None):
+    def _revision(self, entry, data, now, previous=None):
         fields = data.model_dump(exclude={
             "variants", "examples", "attributes", "additional_meanings", "source",
             "correction_reason", "expected_revision",
@@ -165,7 +165,7 @@ class KnowledgeService:
             search_text="\n".join(normalize(value) for value in searchable if value),
             category_key=normalize(data.category) or None,
             contribution=Contribution(
-                id=str(uuid4()), source_type="manual_form", created_at=now, **data.source.model_dump(mode="json"),
+                id=str(uuid4()), source_type=self.source_type, created_at=now, **data.source.model_dump(mode="json"),
             ),
             forms=forms,
             attributes=[GrammarAttribute(key=key, value=value) for key, value in data.attributes.items()],

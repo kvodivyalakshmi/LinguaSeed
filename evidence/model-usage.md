@@ -8,5 +8,14 @@
 | 03A | Structured teaching, migration, testing, and evidence | Codex | The supplied [model-selection screenshot](screenshots/stage-03/01-model-selection.png) records a switch to `gpt-6.2-sol` with high reasoning effort before this stage. |
 | 03A.1 | Personal confirmation, migration, workflow testing, and evidence | Codex | Exact model identifier and reasoning effort require manual confirmation. A Stage 03A.1-specific capture is unavailable. |
 | 03A / 03A.1 evidence automation | Automated browser capture, regression tests and evidence updates | Codex; Microsoft Edge and Playwright were execution tools | Exact Codex model identifier and reasoning effort remain unverified. The existing Stage 03A model-selection image has its original attribution. |
+| 03B | Conversation implementation, tests and evidence | Codex | Exact model identifier and reasoning effort are unverified. |
+| 03B | Synthetic connectivity check | Groq Python SDK | Configured and requested `openai/gpt-oss-120b`. JSON extraction succeeded with the fictional fixture. Automated tests used mocks. |
+| 03B | Live teaching regression check | Groq Python SDK | Four synthetic requests with `openai/gpt-oss-120b` reproduced a blank-field validation failure and verified the revised prompt and parser. |
+| 03B.1 | Conversation refinement, testing and evidence | Codex | Exact model identifier and reasoning effort are unverified. |
+| 03B.1 | Fictional teaching session | Groq Python SDK | Two requests with configured `openai/gpt-oss-120b` produced a teaching question and three word pairs. The short answer was handled locally. |
+| 03C | Conversational reasoning, feedback, testing and documentation | Codex | Exact model identifier and reasoning effort are unverified. |
+| 03C | Synthetic live checks | Groq Python SDK | Three requests with configured `openai/gpt-oss-120b` exercised a greeting, a shortfall and a cited prediction. Automated tests used mocks or local logic. |
+| 03C.1 | Semantic reasoning, tests and documentation | Codex | Exact model identifier and reasoning effort are unverified. |
+| 03C.1 | Fictional conversational checks | Groq Python SDK | Configured `openai/gpt-oss-120b` was used for specific-word generation, continuity, translation and explanation. Two HTTP 429 responses interrupted live checks. |
 
 The captures verify the displayed Codex settings. Per-turn attribution would require session logs. Stages 01 and 02 did not use an application LLM provider.

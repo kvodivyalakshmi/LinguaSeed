@@ -97,7 +97,7 @@ const features = [
   ['Vocabulary', BookOpen, 'knowledge/vocabulary'],
   ['Sentences', FileText, 'knowledge/sentences'],
   ['Grammar Rules', Braces, 'knowledge/grammar'],
-  ['Teach through Conversation', MessageCircle, null],
+  ['Teach through Conversation', MessageCircle, 'conversation'],
   ['Translation Playground', Translation, null],
   ['Import Dataset', FileText, null],
   ['AI Grammar Discovery', Sprout, null],

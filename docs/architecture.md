@@ -36,3 +36,45 @@ The Stage 03A browsing API returned current entries and a separate revision hist
 The manual create and correction routes represent the speaker’s explicit save action and now persist `self_confirmed` with a confirmation timestamp. Legacy pending or draft entries can be confirmed using the current revision number. The confirmation and correction writes use the same conditional entry update, so old content cannot become active through a stale request.
 
 The repository selects AI-eligible entries using a join to the current revision and the allowed states `self_confirmed` and `approved`. The service exposes the result independently of the transport. The personal prototype is a loopback-only single-speaker workflow. Independent review, authentication, and community publishing require a future access model.
+
+
+## Stage 03B conversational teaching
+
+The language details page opens the conversation workspace. React loads the most recent thread and offers a new conversation and language-specific history. The chat uses the existing Summary and TeachingForm components for review and editing. The dashboard fetches current counts when opened.
+
+FastAPI delegates a turn to the conversation service. The provider protocol accepts a structured context and returns a validated extraction. The Groq adapter reads backend/.env, requests a JSON object through the official SDK and validates it with Pydantic. The default model is openai/gpt-oss-120b. The browser runner substitutes a fictional provider.
+
+The service calls KnowledgeService.eligible_for_ai for the selected language. Normalized lexical overlap ranks up to four confirmed entries. The provider sees excerpts with no contribution metadata, the last six messages, the current draft and the new message. Unambiguous confirmed vocabulary pairs are recognized locally. Other turns use a 25-second request timeout with SDK retries disabled. The adapter allows one bounded retry for recoverable output errors. The service checks proposed forms and meanings against speaker text or the relevant saved lesson, and chooses one learner question. Missing fields and the partial lesson travel with the thread. Speaker spelling is kept verbatim.
+
+A candidate stays in the conversation until explicit confirmation. A correction references a scoped entry and its expected revision. Confirming uses the original validation, duplicate checks, self-confirmation and revision history. Cancelling clears the active draft. The provider has no write access. Errors return a short message, and the UI keeps the text for retry.
+
+The API base is `/api/languages/{language_id}/conversations`. GET lists history and POST starts a thread. GET `/{id}` loads it. POST `/{id}/messages`, `/{id}/confirm` and `/{id}/cancel` require the current thread version. Confirm also accepts the reviewed knowledge content. The server determines the kind, correction target and contribution channel.
+
+
+## Stage 03B.1 conversation improvements
+
+The service checks for local recall and exact known pairs before calling Groq. It queries eligible current revisions for the selected language, including lessons confirmed in earlier threads. A provider-classified recall request also uses the database to construct its answer. Counts, lists and exact word meanings come from confirmed records.
+
+Groq returns an intent, a conversational reply and up to 20 structured candidates. The service keeps the last question, requested English meaning, ordered pending clarifications and ready cards. A short answer can fill the requested form without another call. The context includes up to four draft summaries and one active clarification in addition to the recent messages and confirmed excerpts.
+
+The browser uses stable draft identifiers for independent card actions. POST `/{id}/confirm` and `/{id}/cancel` accept a draft ID and the current version. POST `/{id}/confirm-all` accepts the current version and optionally the complete set of edited reviews. Only ready cards are included. All revisions and the thread update share one transaction. Confirmation and cancellation use explicit review controls.
+
+## Stage 03C conversational reasoning and active learning
+
+The conversation service routes recall, exact matches, generation requests and feedback before teaching extraction. The provider has separate methods for conversational intent and prediction. A greeting or discussion can return a reply without a lesson. A prediction request creates cards only after the service checks the evidence.
+
+The service reads eligible current revisions for the selected language. It ranks relevant excerpts first and includes other confirmed material within a 12,000-byte knowledge budget. It retains the topic, last question, active clarification, up to ten recent messages, four draft summaries and five recent predictions. The adapter uses the existing Groq configuration, a 25-second timeout and one bounded retry for recoverable output errors.
+
+Exact English matches use confirmed entries. The local constructor substitutes a single typed slot into a confirmed rule and its English template or aligned bilingual example. It checks the script, category and applicable gender constraints. Unsupported slots and explicit exceptions are skipped. If more results are needed, Groq can propose combinations with source indexes. The service verifies the indexes, token support and grammatical constraints. These checks cannot establish fluency.
+
+New sentences are counted separately from retrieved examples. A shortfall is reported explicitly. Pattern discovery requires two aligned sentence pairs with different confirmed nouns. A hypothesis needs speaker confirmation before it can guide construction.
+
+POST `/{id}/feedback` accepts the conversation version, prediction ID, action and optional text. The service keeps the original prediction and separates the replacement form from explanatory comments. Feedback can create a draft. The existing confirmation transaction saves the reviewed content and records its revision in the thread. Later exact lookups use the current confirmed revision. Diagnostics report provider status or processing error class without message bodies.
+
+## Stage 03C.1 semantic reasoning
+
+For ambiguous turns the Groq adapter returns a single validated response with intent, objective, entities, requested words, count, gender and usage constraints, previous prediction index, conversational reply and optional teaching or prediction candidates. The previous separate prediction request is now part of this turn. Exact confirmed lookups and explicit review actions remain local. A direct generation command can use supported rules when Groq is unavailable.
+
+The thread keeps its last goal independently of the recent message window. The provider receives supporting indexes for recent predictions and any confirmed correction. Explanation uses the selected card's stored references and matching revisions. It distinguishes a confirmed pattern from a hypothesis or model inference. Only a feedback action can create a prediction review draft.
+
+The service verifies candidate references, supported words, grammatical evidence, script, gender, context and duplicates. It alternates between supported constructions before reusing a template. The API reports the response origin and preserves each card's origin. The same conversation JSON and confirmation transaction remain in use.

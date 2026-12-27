@@ -71,23 +71,34 @@ function clean(value: Content): Content {
   }
 }
 
-export function TeachingForm({ language, kind, entry }: { language: Language; kind: Kind; entry?: Entry }) {
-  const [value, setValue] = useState(() => initialContent(language, entry))
+type ConversationReview = {
+  content: Content
+  busy: boolean
+  confirm: (content: Content) => void
+  onReview: (content: Content | null) => void
+  multiple: boolean
+  cancel: () => void
+}
+
+export function TeachingForm({ language, kind, entry, conversation }: {
+  language: Language; kind: Kind; entry?: Entry; conversation?: ConversationReview
+}) {
+  const [value, setValue] = useState(() => conversation?.content ?? initialContent(language, entry))
   const [customAttributes, setCustomAttributes] = useState(() =>
-    Object.keys(entry?.revision.attributes ?? {}).filter((key) => !Object.hasOwn(grammaticalLabels, key)).map((key) => ({
-      key, value: entry?.revision.attributes[key] ?? '',
+    Object.keys(value.attributes).filter((key) => !Object.hasOwn(grammaticalLabels, key)).map((key) => ({
+      key, value: value.attributes[key] ?? '',
     })),
   )
   const [reason, setReason] = useState('')
-  const [review, setReview] = useState<Content>()
+  const [review, setReview] = useState<Content | undefined>(conversation?.content)
   const [saved, setSaved] = useState<Entry>()
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const submitting = useRef(false)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    if (review || saved) heading.current?.focus()
-  }, [review, saved])
+    if (review || saved) heading.current?.focus({ preventScroll: Boolean(conversation) })
+  }, [review, saved, conversation?.content])
   const path = knowledgePath(language.id, kind)
   const cancel = entry ? path + '/' + entry.id : '/languages/' + language.id + '/teach'
   const grammar = kind === 'grammar'
@@ -137,10 +148,12 @@ export function TeachingForm({ language, kind, entry }: { language: Language; ki
       return setError('Keep alternative spellings in the main writing script.')
     }
     setReview(payload)
+    conversation?.onReview(payload)
   }
 
   async function save() {
     if (!review || submitting.current) return
+    if (conversation) return conversation.confirm(review)
     submitting.current = true
     setSaving(true)
     setError('')
@@ -170,15 +183,16 @@ export function TeachingForm({ language, kind, entry }: { language: Language; ki
   </section>
 
   if (review) return <section className="panel teaching-panel">
-    <h2 ref={heading} tabIndex={-1}>Review and Save</h2>
-    <p className="muted mb-5">Check what you entered. When you confirm, it is ready to use in your personal knowledge base.</p>
-    <Summary value={review} kind={kind} />
+    {!conversation?.multiple && <h2 ref={heading} tabIndex={-1}>Review and Save</h2>}
+    {!conversation?.multiple && <p className="muted mb-5">{conversation ? 'Check my notes before saving them to your knowledge base.' : 'Check what you entered. When you confirm, it is ready to use in your personal knowledge base.'}</p>}
+    <Summary value={review} kind={kind} conversation={Boolean(conversation)} />
     {reason.trim() && <p className="mt-3">Correction reason: {reason}</p>}
     {error && <p className="error mt-4" role="alert">{error}</p>}
     <div className="flex flex-wrap gap-3 mt-5">
-      <button className="button primary" type="button" disabled={saving} onClick={save}><Check size={17} />{saving ? 'Saving…' : 'Confirm and Save'}</button>
-      <button className="button secondary" type="button" disabled={saving} onClick={() => { setReview(undefined); setError('') }}>Edit</button>
-      {!saving && <Link className="inline-link" to={cancel}>Cancel</Link>}
+      <button className="button primary" type="button" disabled={saving || conversation?.busy} onClick={save}><Check size={17} />{saving || conversation?.busy ? 'Saving…' : conversation?.multiple ? 'Confirm individually' : 'Confirm and Save'}</button>
+      <button className="button secondary" type="button" disabled={saving || conversation?.busy} onClick={() => { setReview(undefined); conversation?.onReview(null); setError('') }}>Edit</button>
+      {conversation ? <button type="button" className="inline-link" disabled={conversation.busy} onClick={conversation.cancel}>Cancel</button>
+        : !saving && <Link className="inline-link" to={cancel}>Cancel</Link>}
     </div>
   </section>
 
@@ -194,6 +208,7 @@ export function TeachingForm({ language, kind, entry }: { language: Language; ki
   return <form className="panel registration teaching-panel grid gap-5" onSubmit={preview}>
     {grammar ? <>
       <Field label="Rule title" value={value.text} change={(text) => update('text', text)} required />
+      <Field label="English pattern (optional)" value={value.meaning} change={text => update('meaning', text)} />
       <Field label="Rule category" value={value.category} change={(text) => update('category', text)} choices={grammarCategories} id="rule-categories" required />
       <Field label="Explain the rule in everyday language" value={value.explanation} change={(text) => update('explanation', text)} required long />
     </> : <>
@@ -248,7 +263,7 @@ export function TeachingForm({ language, kind, entry }: { language: Language; ki
           .map(([key, label]) => <Field key={key} label={label} value={value[key]} change={(text) => update(key, text)}
             choices={key === 'category' ? categories : undefined} id={key === 'category' ? 'entry-categories' : undefined}
             long={!['category', 'formality', 'dialect'].includes(key)} />)}
-        {kind === 'sentences' && <><h3>Optional grammar clues</h3>
+        {(kind === 'sentences' || conversation) && <><h3>Optional grammar clues</h3>
           <p className="muted">The speaker and the person they describe can be different people. Answer only what you know.</p>
           <div className="grid gap-4 sm:grid-cols-2">{attributes.map(([key, label]) =>
             <Field key={key} label={label} value={value.attributes[key]} choices={suggestions[key]} id={'attribute-' + key}
@@ -265,19 +280,20 @@ export function TeachingForm({ language, kind, entry }: { language: Language; ki
           onClick={() => setCustomAttributes([...customAttributes, { key: '', value: '' }])}><Plus size={16} /> Add grammar attribute</button>
       </div>
     </details>
-    <details className="teaching-options"><summary>Source information</summary>
+    {!conversation && <details className="teaching-options"><summary>Source information</summary>
       <div className="grid gap-4 mt-4">
         {([['source_name', 'Source name'], ['source_url', 'Source URL'], ['licence', 'Licence'], ['contributor_ref', 'Personal reference']] as const).map(([key, label]) =>
           <Field key={key} label={label} value={value.source[key]} url={key === 'source_url'}
             change={(text) => update('source', { ...value.source, [key]: text } satisfies Source)} />
         )}
       </div>
-    </details>
+    </details>}
     {entry && <Field label="Why are you correcting this? (optional)" value={reason} change={setReason} long />}
     {error && <p className="error" role="alert">{error}</p>}
     <div className="flex flex-wrap gap-3">
       <button type="submit" className="button primary">Review and Save</button>
-      <Link to={cancel} className="inline-link"><ArrowLeft size={16} /> Cancel</Link>
+      {conversation ? <button type="button" className="inline-link" onClick={conversation.cancel}>Cancel</button>
+        : <Link to={cancel} className="inline-link"><ArrowLeft size={16} /> Cancel</Link>}
     </div>
   </form>
 }

@@ -18,7 +18,8 @@ def current_join():
 
 
 class KnowledgeRepository:
-    def __init__(self, session: Session):
+    def __init__(self, session: Session, *, commit_on_write: bool = True):
+        self.commit_on_write = commit_on_write
         self.session = session
 
     def get(self, language_id: str, kind: Kind, entry_id: str):
@@ -72,7 +73,10 @@ class KnowledgeRepository:
         try:
             self.session.flush()
             self.session.add(revision)
-            self.session.commit()
+            if self.commit_on_write:
+                self.session.commit()
+            else:
+                self.session.flush()
         except IntegrityError as error:
             self._handle_integrity_error(error)
 
@@ -95,7 +99,10 @@ class KnowledgeRepository:
             previous.superseded_from_status = previous.status
             previous.status = Status.SUPERSEDED
             self.session.add(revision)
-            self.session.commit()
+            if self.commit_on_write:
+                self.session.commit()
+            else:
+                self.session.flush()
         except IntegrityError as error:
             self._handle_integrity_error(error)
 

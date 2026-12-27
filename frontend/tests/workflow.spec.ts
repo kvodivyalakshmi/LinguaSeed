@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { isolatedApiOrigin } from '../playwright.local'
 
 test('registers a language on desktop and verifies the mobile registry', async ({ page }) => {
   await page.goto('/')
@@ -15,7 +16,7 @@ test('registers a language on desktop and verifies the mobile registry', async (
   await page.getByRole('button', { name: 'Register language' }).click()
   await expect(page.getByRole('status')).toContainText('registered successfully')
   await expect(page.getByRole('heading', { name: 'Browser Fixture Alpha' })).toBeVisible()
-  await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(4)
+  await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(3)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Browser Fixture Alpha' })).toBeVisible()
   await page.setViewportSize({ width: 375, height: 812 })
@@ -108,4 +109,119 @@ test('teaches and corrects fictional contributions without affecting the registr
   await expect(page.locator('.counts div').filter({ hasText: 'Ready to use' }).locator('dd')).toHaveText('3')
   await expect(page.getByText('You have taught 1 word, 1 sentence and 1 grammar rule.')).toBeVisible()
   await expect(page.getByText('Needs confirmation', { exact: true })).toHaveCount(0)
+})
+
+test('teach, edit, cancel, resume and confirm in a fictional language', async ({ page, request }) => {
+  const response = await request.post(isolatedApiOrigin + '/api/languages', {
+    data: { name: 'Fictional Meadow', scripts: ['Latin'] },
+  })
+  const language = await response.json()
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/languages/' + language.id)
+  await page.getByRole('link', { name: 'Teach through Conversation' }).click()
+  const message = page.getByRole('textbox', { name: 'Message' })
+  await page.getByRole('button', { name: 'Teach a word' }).click()
+  await expect(message).toHaveValue('A word I use often is ')
+  await message.fill('We say zélu')
+  await message.press('Enter')
+  await expect(page.getByText(/What does that mean in English[?]/)).toBeVisible()
+  await message.fill('cloud')
+  await page.getByRole('button', { name: 'Send' }).click()
+  await expect(page.getByRole('button', { name: 'Confirm and Save' })).toBeVisible()
+  await expect(page.getByText('zélu', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  await page.reload()
+  await page.getByRole('button', { name: 'Edit' }).click()
+  await page.getByLabel(/What does this word mean/).fill('rain cloud')
+  await page.getByRole('button', { name: 'Review and Save' }).click()
+  await expect(page.getByText('rain cloud', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByText(/Draft discarded/)).toBeVisible()
+  await page.getByRole('button', { name: 'History' }).click()
+  await page.getByRole('button', { name: 'New conversation' }).click()
+  await message.fill('zélu means cloud')
+  await message.press('Enter')
+  await page.getByRole('button', { name: 'Confirm and Save' }).click()
+  await expect(page.getByText(/Saved to your knowledge base/)).toBeVisible()
+  await page.getByRole('button', { name: 'History' }).click()
+  await page.getByRole('button', { name: 'We say zélu' }).click()
+  await expect(page.getByText(/Draft discarded/)).toBeVisible()
+  await page.getByRole('link', { name: 'Language details' }).click()
+  await expect(page.getByText(/You have taught 1 word/)).toBeVisible()
+})
+
+
+test('review three fictional words separately, confirm remaining drafts and recall them', async ({ page, request }) => {
+  const response = await request.post(isolatedApiOrigin + '/api/languages', {
+    data: { name: 'Fictional Grove', scripts: ['Latin'] },
+  })
+  const language = await response.json()
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/languages/' + language.id + '/conversation')
+  const input = page.getByRole('textbox', { name: 'Message' })
+  await input.fill('veko means river, noru means tree and sela means sky')
+  await input.press('Enter')
+  const cards = page.locator('.draft-card')
+  await expect(cards).toHaveCount(3)
+  const confirmAll = page.getByRole('button', { name: 'Confirm All' })
+  await cards.nth(1).getByRole('button', { name: 'Edit' }).click()
+  await expect(confirmAll).toBeDisabled()
+  await cards.nth(1).getByLabel(/What does this word mean/).fill('a tree')
+  await cards.nth(1).getByRole('button', { name: 'Review and Save' }).click()
+  await expect(confirmAll).toBeEnabled()
+  await cards.first().getByRole('button', { name: 'Confirm individually' }).click()
+  await expect(cards).toHaveCount(2)
+  await expect(cards.first().getByText('a tree', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  await confirmAll.click()
+  await expect(page.getByText(/2 saved/)).toBeVisible()
+  await input.fill('What have I taught you so far?')
+  await input.press('Enter')
+  await expect(page.getByText(/noru — a tree/)).toBeVisible()
+  await expect(page.getByText(/veko — river/)).toBeVisible()
+  await expect(page.getByText(/sela — sky/)).toBeVisible()
+})
+
+
+test('prediction feedback is reviewed before saving and survives a new conversation', async ({ page, request }) => {
+  const response = await request.post(isolatedApiOrigin + '/api/languages', {
+    data: { name: 'Fictional Harbor', scripts: ['Latin'] },
+  })
+  const language = await response.json()
+  const path = '/languages/' + language.id
+  const api = isolatedApiOrigin + '/api' + path
+  await request.post(api + '/knowledge/vocabulary', {
+    data: { text: 'veko', script: 'Latin', meaning: 'river', category: 'Noun' },
+  })
+  await request.post(api + '/knowledge/grammar', {
+    data: { text: 'Fictional wishes', script: 'Latin', category: 'Word order',
+      pattern: 'ra + [noun] + di', meaning: 'I want [noun]', explanation: 'A noun goes between two words.' },
+  })
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto(path + '/conversation')
+  const input = page.getByRole('textbox', { name: 'Message' })
+  await input.fill('Create a new sentence')
+  await input.press('Enter')
+  await expect(page.getByText('ra veko di', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  await page.getByText(/Supporting knowledge/).click()
+  await expect(page.getByText(/Fictional wishes/)).toBeVisible()
+  await page.getByRole('button', { name: 'Correct', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Confirm and Save' })).toBeVisible()
+  expect((await (await request.get(api + '/knowledge-stats')).json()).sentence_count).toBe(0)
+  await page.getByRole('button', { name: 'Confirm and Save' }).click()
+  await expect(page.getByText(/Confirmed in revision 1/)).toBeVisible()
+  await page.getByRole('button', { name: 'History' }).click()
+  await page.getByRole('button', { name: 'New conversation' }).click()
+  await input.fill('Translate I want river')
+  await input.press('Enter')
+  await expect(page.getByText('Confirmed lesson')).toBeVisible()
+  await page.getByRole('button', { name: 'Alternative expression' }).click()
+  await page.getByLabel('Alternative expression').fill('veko ra di')
+  await page.getByRole('button', { name: 'Review feedback' }).click()
+  await expect(page.getByText('Correction to revision 1')).toBeVisible()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByText('Draft discarded.')).toBeVisible()
+  await page.getByRole('button', { name: 'Skip' }).click()
+  await expect(page.getByText('Skipped')).toBeVisible()
 })

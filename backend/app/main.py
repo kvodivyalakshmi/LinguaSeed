@@ -3,6 +3,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .conversation.api import router as conversation_router
+from .conversation.provider import GroqProvider
 from .api import router
 from .knowledge.api import router as knowledge_router
 from .config import allowed_origins, database_url
@@ -25,9 +27,12 @@ def create_app() -> FastAPI:
         allow_origins=allowed_origins(),
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
+        expose_headers=["Retry-After"],
     )
     app.include_router(router)
     app.include_router(knowledge_router)
+    app.include_router(conversation_router)
+    app.state.provider = GroqProvider()
     return app
 
 

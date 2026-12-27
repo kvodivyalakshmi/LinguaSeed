@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { LanguageDashboard, LanguageDetails } from './Languages'
 import { RegisterLanguage } from './RegisterLanguage'
+import { Conversation } from './Conversation'
 import { KnowledgeWorkspace } from './knowledge/Workspace'
 
 function Brand() {
@@ -33,8 +34,8 @@ function Home() {
       <img className="hero-art" src="/language-seed.png" width="1254" height="1254" alt="A seedling surrounded by connected speech bubbles and seeds" />
     </section>
     <section className="concepts"><div className="shell">
-      <h2>How LinguaSeed will work</h2>
-      <p className="muted">Language registration and teaching forms are open. Conversation and AI integrations are planned.</p>
+      <h2>How LinguaSeed works</h2>
+      <p className="muted">Teach through conversation or use a guided form to add words, sentences and grammar rules.</p>
       <div className="grid gap-4 md:grid-cols-3 mt-8">
         {concepts.map(({ title, icon: Icon, copy }) => <article className="panel" key={title}>
           <Icon className="feature-icon" aria-hidden="true" /><h3>{title}</h3><p>{copy}</p>
@@ -64,6 +65,7 @@ export function App() {
         <Route path="/languages" element={<LanguageDashboard />} />
         <Route path="/languages/new" element={<RegisterLanguage />} />
         <Route path="/languages/:id" element={<LanguageDetails />} />
+        <Route path="/languages/:id/conversation" element={<Conversation />} />
         <Route path="/languages/:id/teach" element={<KnowledgeWorkspace mode="choose" />} />
         <Route path="/languages/:id/teach/:kind" element={<KnowledgeWorkspace mode="teach" />} />
         <Route path="/languages/:id/knowledge/:kind" element={<KnowledgeWorkspace mode="browse" />} />

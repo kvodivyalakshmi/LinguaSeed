@@ -50,3 +50,23 @@ Migration `0003` extends the revision status constraint with `self_confirmed` an
 Manual saves and corrections write `self_confirmed` with a UTC timestamp. Corrections retain the predecessor’s prior state and timestamp in history. A confirmation of a current pending or draft revision records the timestamp on that revision and preserves its source and revision number. Conditional revision updates reject stale operations.
 
 AI eligibility comprises current revisions in either `self_confirmed` or `approved` state. `ready_count` counts them. `needs_confirmation_count` counts current pending or draft revisions. Legacy `pending_count` and `approved_count` remain separate compatibility fields. Approved knowledge and self-confirmed personal knowledge have distinct stored states.
+
+
+## Stage 03B local conversation storage
+
+Revision `0004` adds `conversations` with a UUID, language foreign key, UTC update timestamp, integer version and JSON state. The language and timestamp index supports recent history. The JSON document stores ordered user and assistant messages, partial extraction, missing information and an optional active draft. Each turn replaces the document using a conditional version update. This design suits a local single-speaker prototype with short threads.
+
+A confirmation flushes the contribution and revision through the original knowledge repository and consumes the draft in one transaction. A stale thread version rolls back the knowledge write. Corrections also check the expected revision. The new contribution source type is `conversation`. Personal knowledge retains the existing self-confirmation and history rules.
+
+The database and its backups are under Git-ignored local-data by default. The migration adds a table without rewriting existing knowledge. The downgrade removes the conversation table and its history.
+
+
+## Stage 03B.1 JSON state
+
+The same conversation table now holds a list of ready drafts with stable IDs, pending clarifications, intent, last question, requested meaning and recent word reference. Older JSON with a single draft or partial lesson is read through a compatibility validator. The next successful write uses the new format. The existing version guard covers individual and bulk confirmation. No schema migration is required.
+
+## Stage 03C prediction history
+
+Revision `0004` stores the additional state in the existing conversation JSON. Predictions carry stable IDs, the originating message index, origin, content and supporting entry IDs with revision numbers. Feedback records the action, optional note, draft ID and any confirmed entry and revision. The original prediction stays in the thread. Older threads load with an empty prediction list.
+
+A prediction or hypothesis has no effect on knowledge counts until the speaker confirms its draft. Confirmation and correction use the existing version guard and knowledge transaction. The confirmed revision and its feedback record commit together.
