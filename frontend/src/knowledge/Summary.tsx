@@ -54,6 +54,8 @@ export function Summary({ value, kind, conversation }: { value: Content | Revisi
       <p>{conversation ? 'Conversation' : 'source_type' in value.source ? String(value.source.source_type).replaceAll('_', ' ') : 'Manual form'}
         {value.source.source_name && ' · ' + value.source.source_name}
       </p>
+      {'source_type' in value.source && value.source.source_type === 'language_pack' &&
+        <p>Pack {value.source.import_batch_ref} · Version {value.source.dataset_version}</p>}
       {value.source.licence && <p>Licence {value.source.licence}</p>}
       {value.source.contributor_ref && <p>Personal reference {value.source.contributor_ref}</p>}
       {value.source.source_url && <p><a className="inline-link" href={value.source.source_url}>Source reference</a></p>}

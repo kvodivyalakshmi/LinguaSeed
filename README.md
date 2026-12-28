@@ -16,12 +16,29 @@ Stage 03C.1 adds semantic intent, contextual follow-ups and explanations to conv
 | backend/ | FastAPI application and tests |
 | frontend/ | React and TypeScript application and tests |
 | mcp-server/ | MCP transport adapter |
-| language-packs/ | Public language pack exports |
+| [Language pack specification](docs/language-pack-specification.md) | Portable ZIP format and standalone reader |
+| [Fictional sample](language-packs/fictional-meadow.zip) | Demonstration data for import and reader tests |
 | deployment/ | Google Cloud deployment configuration |
 
 Empty implementation directories use .gitkeep files so they can be tracked when Git is initialized.
 
+## Portable language packs
+
+Open a language and select **Export Language Pack**. Check the confirmed lesson counts, choose a version, add any public credits and select sharing permissions. Private use is the default. Increase the version whenever lessons or sharing terms change. Keep personal downloads outside the repository.
+
+Select **Import Language Pack** in the registry and drop a ZIP onto the dialog. Review the destination, credits, lessons and conflicts. Choose **Confirm Import** to add new entries. Leave trust unchecked to review each lesson later, or explicitly trust the reviewed pack for personal use. Conflicts are skipped. The registry refreshes after import.
+
+The pack workflow runs locally without an AI provider. From the project root, inspect the fictional sample with Python 3.11 or newer.
+
+```cmd
+python -I -S -X utf8 backend\linguaseed_pack.py language-packs\fictional-meadow.zip --word noru
+```
+
+See the [format and reader examples](docs/language-pack-specification.md) and [Stage 04 evidence](evidence/stage-04-language-packs.md).
+
 ## Run locally on Windows PowerShell
+
+Before upgrading an existing database, stop the backend and back up the configured SQLite database. The default location is `local-data/linguaseed.sqlite3`.
 
 Use Python 3.11+ and Node.js 20.19+ or 22.12+. Open two PowerShell terminals at the repository root.
 

@@ -5,6 +5,7 @@ import {
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { Language, registry } from './api'
+import { ExportPack, ImportPack } from './packs/PackDialogs'
 
 export function useRegistryResource<T>(key: string, load: (key: string) => Promise<T>) {
   const [result, setResult] = useState<{ key: string; data?: T; error?: string }>()
@@ -66,7 +67,10 @@ export function LanguageDashboard() {
         {params.get('intent') === 'teach' && <p>Choose or register a language to start teaching.</p>}
         {data && <p>{data.length} registered {data.length === 1 ? 'language' : 'languages'}</p>}
       </div>
-      <Link className="button primary" to="/languages/new"><Plus size={18} /> Add New Language</Link>
+      <div className="pack-actions">
+        <ImportPack refresh={() => { setQuery(''); retry() }} />
+        <Link className="button primary" to="/languages/new"><Plus size={18} /> Add New Language</Link>
+      </div>
     </div>
     <label className="search"><Search size={19} aria-hidden="true" />
       <span className="sr-only">Search languages</span>
@@ -114,7 +118,10 @@ export function LanguageDetails() {
     {data && <>
       {state?.registered && <p role="status" className="success">Language registered successfully.</p>}
       <div className="panel details">
-        <Globe2 className="feature-icon" aria-hidden="true" /><h1>{data.name}</h1>
+        <div className="page-heading">
+          <div><Globe2 className="feature-icon" aria-hidden="true" /><h1>{data.name}</h1></div>
+          <ExportPack language={data} />
+        </div>
         {data.native_name && <p className="native-name">{data.native_name}</p>}
         {data.description && <p className="description">{data.description}</p>}
         <ScriptTags scripts={data.scripts} />

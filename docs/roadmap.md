@@ -11,7 +11,8 @@
 | 03C Conversational reasoning and active learning | Grounded sentence construction, translation attempts, grammar hypotheses and speaker feedback | [Complete](../evidence/stage-03c-active-learning.md) |
 | 03C.1 Semantic reasoning | Contextual intent, grounded explanations, constrained generation and follow-ups | [Complete](../evidence/stage-03c1-semantic-reasoning.md) |
 | 03C.2 Free-tier reliability | Local recall and rate-limit recovery | [Complete](../evidence/stage-03c1-semantic-reasoning.md#stage-03c2-free-tier-reliability-refinement) |
-| 04 Translation and evaluation | Extend the conversational prototype into a translation workspace and evaluate predictions with speaker-reviewed cases | Future |
+| 04 Portable language packs | Confirmed exports, reviewed imports, release tracking and independent reader | [Complete](../evidence/stage-04-language-packs.md) |
+| Future translation and evaluation | Extend the conversational prototype into a translation workspace and evaluate predictions with speaker-reviewed cases | Future |
 | 05 MCP integration and evaluation | Expose scoped knowledge tools and measure results with speaker-reviewed cases | Future |
 | 06 Deployment, evidence consolidation and competition submission | Verify safe deployment or runnable release, repository, evidence, and submission | Future |
 

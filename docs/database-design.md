@@ -70,3 +70,14 @@ The same conversation table now holds a list of ready drafts with stable IDs, pe
 Revision `0004` stores the additional state in the existing conversation JSON. Predictions carry stable IDs, the originating message index, origin, content and supporting entry IDs with revision numbers. Feedback records the action, optional note, draft ID and any confirmed entry and revision. The original prediction stays in the thread. Older threads load with an empty prediction list.
 
 A prediction or hypothesis has no effect on knowledge counts until the speaker confirms its draft. Confirmation and correction use the existing version guard and knowledge transaction. The confirmed revision and its feedback record commit together.
+
+## Stage 04 portable releases
+
+Alembic `0005` adds two tables. Existing language, knowledge and conversation rows stay intact.
+
+- `pack_releases` uses language_id, pack_id, version and direction as its key. It stores the digest of the manifest excluding creation time, UTC creation time and the trust decision. The digest covers the six member hashes. Import and export are distinct directions.
+- `pack_members` maps language_id, pack_id and portable_id to a local knowledge entry and revision number. This mapping stays in SQLite. It enables stable exports and detection of changes to a previously imported lesson.
+
+Each new contribution records source_type `language_pack`, import_batch_ref for the pack UUID, dataset_version for the release and source_name for public credit. The original_imported_value field retains the portable ID, author and attribution as JSON. The licence field carries the source terms. A pending lesson has no confirmation timestamp. Trust grants self-confirmation only.
+
+The import transaction uses `BEGIN IMMEDIATE` before checking the reviewed snapshot. Language registration, lesson creation, trust changes and both pack tables share one session. A failure rolls back the entire batch. The database stores no uploaded ZIP. Repeated imports reuse release and membership keys.

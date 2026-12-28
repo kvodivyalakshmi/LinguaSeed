@@ -1,6 +1,7 @@
 import hashlib
 import json
 import unicodedata
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -8,6 +9,15 @@ from ..models import Language
 from .models import Contribution, EntryRevision, GrammarAttribute, KnowledgeEntry, RevisionForm
 from .repository import KnowledgeConflict, KnowledgeRepository
 from .schemas import Confirmation, Correction, EntryRead, FormKind, Kind, KnowledgeInput, RevisionRead, Status
+
+
+@dataclass(frozen=True)
+class PackSource:
+    pack_id: str
+    version: str
+    portable_id: str
+    author: str | None
+    attribution: str | None
 
 
 class InvalidContribution(ValueError):
@@ -79,7 +89,8 @@ class KnowledgeService:
         self.source_type = source_type
         self.repository = repository
 
-    def create(self, language: Language, kind: Kind, data: KnowledgeInput) -> EntryRead:
+    def create(self, language: Language, kind: Kind, data: KnowledgeInput, *,
+               pack: PackSource | None = None, trusted: bool = False) -> EntryRead:
         data = self.validate(language, kind, data)
         now = datetime.now(UTC).isoformat()
         entry = KnowledgeEntry(
@@ -87,6 +98,16 @@ class KnowledgeService:
             current_revision=1, created_at=now, updated_at=now,
         )
         revision = self._revision(entry, data, now)
+        if pack:
+            revision.contribution.source_type = "language_pack"
+            revision.contribution.import_batch_ref = pack.pack_id
+            revision.contribution.dataset_version = pack.version
+            revision.contribution.original_imported_value = json.dumps({
+                "portable_id": pack.portable_id, "author": pack.author, "attribution": pack.attribution,
+            }, ensure_ascii=False)
+            if not trusted:
+                revision.status = Status.PENDING
+                revision.confirmed_at = None
         self.repository.add(entry, revision)
         return entry_read(entry, revision)
 

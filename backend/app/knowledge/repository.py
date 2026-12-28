@@ -34,6 +34,9 @@ class KnowledgeRepository:
             query = query.where(KnowledgeEntry.kind == kind)
         return query
 
+    def current(self, language_id: str):
+        return self.session.execute(self._scope(language_id)).all()
+
     def eligible_for_ai(self, language_id: str, kind: Kind | None = None):
         """Select only current revisions with recorded human confirmation."""
         return self.session.execute(
@@ -127,7 +130,10 @@ class KnowledgeRepository:
         if result.rowcount != 1:
             self.session.rollback()
             raise KnowledgeConflict("This entry no longer needs confirmation. Reload it to see its status.")
-        self.session.commit()
+        if self.commit_on_write:
+            self.session.commit()
+        else:
+            self.session.flush()
 
     def _handle_integrity_error(self, error: IntegrityError):
         self.session.rollback()

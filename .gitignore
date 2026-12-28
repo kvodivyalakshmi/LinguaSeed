@@ -27,6 +27,10 @@ coverage/
 *.tsbuildinfo
 
 # Local data
+*.zip
+!language-packs/fictional-meadow.zip
+/language-packs/private/
+/uploads/
 /local-data/
 *.db
 *.db-*

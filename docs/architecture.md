@@ -78,3 +78,20 @@ For ambiguous turns the Groq adapter returns a single validated response with in
 The thread keeps its last goal independently of the recent message window. The provider receives supporting indexes for recent predictions and any confirmed correction. Explanation uses the selected card's stored references and matching revisions. It distinguishes a confirmed pattern from a hypothesis or model inference. Only a feedback action can create a prediction review draft.
 
 The service verifies candidate references, supported words, grammatical evidence, script, gender, context and duplicates. It alternates between supported constructions before reusing a template. The API reports the response origin and preserves each card's origin. The same conversation JSON and confirmation transaction remain in use.
+
+## Portable language packs
+
+The registry imports ZIP bytes into a review dialog. Language details export a versioned snapshot. Both use the FastAPI pack router and the standard-library reader in `backend/linguaseed_pack.py`. The reader validates bounded ZIP members, UTF-8 JSON, checksums, scripts, counts and links without extracting files. It is independent of the application and AI provider.
+
+The export service reads `KnowledgeService.eligible_for_ai()` and projects only public linguistic fields. Portable IDs stay stable across releases. Private notes, contributor references, URLs, previous revisions and conversation state stay local. Source names require opt-in except for public credits carried by imported lessons.
+
+The import service validates the ZIP and compares the intended destination against all current lessons, including pending ones. The preview binds the archive and database snapshot to a review digest. Confirmation repeats the checks under a SQLite write lock. Only new lessons are inserted. Exact matches are skipped and conflicts require manual review. Explicit trust selects personal confirmation. The existing knowledge service validates each lesson and supplies its revision and provenance.
+
+| Method and path | Operation |
+| --- | --- |
+| GET `/api/languages/{id}/pack` | Confirmed counts and last export version |
+| POST `/api/languages/{id}/pack` | JSON version, licence, optional author, attribution and include_sources. Returns ZIP bytes. |
+| POST `/api/language-packs/preview` | Raw application/zip body with optional language_id query parameter. Returns review digest, choices, entries and warnings. |
+| POST `/api/language-packs/import` | Same bytes and destination with required review digest and optional trust flag. Returns installed counts. |
+
+See the [pack specification](language-pack-specification.md) for field definitions and limits.

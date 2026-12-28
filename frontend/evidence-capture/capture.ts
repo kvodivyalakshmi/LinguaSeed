@@ -9,12 +9,13 @@ export function createGallery(stage: string, testInfo: TestInfo) {
   if (!/^[a-z0-9-]+$/.test(stage)) throw new Error('Invalid evidence stage name.')
   const captured: string[] = []
 
-  async function capture(page: Page, filename: string, fullPage = false) {
+  async function capture(page: Page, filename: string, fullPage = false, expectedAlert?: string) {
     if (!/^\d{2}-[a-z0-9-]+\.png$/.test(filename) || captured.includes(filename)) {
       throw new Error('Invalid or duplicate screenshot name.')
     }
     await expect(page.locator('body')).toBeVisible()
-    await expect(page.getByRole('alert')).toHaveCount(0)
+    if (expectedAlert) await expect(page.getByRole('alert')).toHaveText(expectedAlert)
+    else await expect(page.getByRole('alert')).toHaveCount(0)
     await page.evaluate(async () => {
       await document.fonts.ready
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()

@@ -10,13 +10,17 @@ class DuplicateSlug(Exception):
 
 
 class LanguageRepository:
-    def __init__(self, session: Session):
+    def __init__(self, session: Session, *, commit_on_write: bool = True):
+        self.commit_on_write = commit_on_write
         self.session = session
 
     def add(self, language: Language) -> Language:
         self.session.add(language)
         try:
-            self.session.commit()
+            if self.commit_on_write:
+                self.session.commit()
+            else:
+                self.session.flush()
         except IntegrityError as error:
             self.session.rollback()
             if "UNIQUE constraint failed: languages.slug" in str(error.orig):

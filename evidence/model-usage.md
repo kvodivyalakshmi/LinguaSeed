@@ -17,5 +17,6 @@
 | 03C | Synthetic live checks | Groq Python SDK | Three requests with configured `openai/gpt-oss-120b` exercised a greeting, a shortfall and a cited prediction. Automated tests used mocks or local logic. |
 | 03C.1 | Semantic reasoning, tests and documentation | Codex | Exact model identifier and reasoning effort are unverified. |
 | 03C.1 | Fictional conversational checks | Groq Python SDK | Configured `openai/gpt-oss-120b` was used for specific-word generation, continuity, translation and explanation. Two HTTP 429 responses interrupted live checks. |
+| 04 | Portable pack implementation, testing, documentation and evidence | Codex, Playwright, Edge and Python | Codex model and reasoning effort unverified. Export, import and the standalone reader use no application LLM. |
 
 The captures verify the displayed Codex settings. Per-turn attribution would require session logs. Stages 01 and 02 did not use an application LLM provider.

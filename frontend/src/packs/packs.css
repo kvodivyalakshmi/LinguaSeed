@@ -1,0 +1,44 @@
+.pack-actions, .pack-dialog header { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.pack-dialog[open] {
+  display: grid;
+  gap: .8rem;
+  color: var(--color-forest);
+  width: min(37rem, 94vw);
+  max-height: 92dvh;
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 1.25rem 4rem #16372b33;
+}
+.pack-dialog::backdrop { background: #0e281e80; }
+.pack-dialog header { justify-content: space-between; flex-wrap: nowrap; }
+.pack-dialog header button { flex-shrink: 0; padding: .45rem; }
+.pack-dialog .pack-totals { grid-template-columns: repeat(4, 1fr); margin: 0; }
+.pack-totals dd { font-size: 1.35rem; }
+.pack-dialog fieldset, .pack-fields { display: grid; gap: .85rem; }
+.pack-fields { grid-template-columns: 1fr 2fr; }
+.pack-dialog .pack-check { display: flex; align-items: baseline; gap: .55rem; font-weight: 500; }
+.pack-dialog .pack-check input { accent-color: var(--color-teal); }
+.pack-dialog .pack-drop {
+  display: grid;
+  gap: .7rem;
+  justify-items: center;
+  text-align: center;
+  padding: 2.5rem 1rem;
+  border-radius: .8rem;
+  border: 2px dashed #8ea896;
+  background: #edf3e9;
+  cursor: pointer;
+}
+.pack-drop.dragging, .pack-drop:focus-within, .pack-drop:hover { border-color: var(--color-teal); background: #e2eee1; }
+.pack-dialog .pack-breakdown { color: var(--color-forest); font-weight: 650; }
+.pack-review { padding: .65rem 0; border-block: 1px solid var(--line); }
+.pack-review summary { cursor: pointer; color: var(--color-teal); font-weight: 600; }
+.pack-review details { margin: .7rem 0 0 .6rem; }
+.pack-review b { text-transform: capitalize; font-size: .85rem; margin-left: .4rem; }
+.pack-dialog .success { margin: 0; }
+@media (max-width: 520px) {
+  .pack-dialog .pack-totals { grid-template-columns: 1fr 1fr; }
+  .pack-fields { grid-template-columns: 1fr; }
+  .pack-actions .button { flex: 1 1 auto; }
+}

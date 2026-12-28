@@ -1,6 +1,7 @@
 from alembic import context
 
 from app.conversation import models as conversation_models
+from app.packs import models as pack_models
 from app.config import database_url
 from app.database import Base, build_engine
 from app.knowledge import models as knowledge_models

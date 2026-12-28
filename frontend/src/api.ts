@@ -35,7 +35,7 @@ export class RateLimitError extends Error {
   }
 }
 
-export async function request<T>(path: string, options?: RequestInit): Promise<T> {
+export async function send(path: string, options?: RequestInit): Promise<Response> {
   let response: Response
   try {
     response = await fetch(base + '/api' + path, options)
@@ -60,7 +60,11 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
     }
     throw new Error(typeof detail === 'string' ? detail : 'The registry could not complete the request.')
   }
-  return response.json()
+  return response
+}
+
+export async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  return (await send(path, options)).json()
 }
 
 export const registry = {
