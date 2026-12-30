@@ -5,6 +5,7 @@ export default defineConfig({
   ...isolated,
   testDir: './evidence-capture',
   testMatch: '*.spec.ts',
+  testIgnore: 'stage-04a.spec.ts',
   workers: 1,
   retries: 0,
   timeout: 120_000,

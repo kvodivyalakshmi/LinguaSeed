@@ -16,8 +16,15 @@ This index covers completed LinguaSeed AI development stages. Each stage record 
 | [03C.1](stage-03c1-semantic-reasoning.md) | Semantic reasoning | Codex setting unverified. Groq requested openai/gpt-oss-120b. | Contextual intent, specific words, explanations and varied construction. | 108 pytest, 9 Vitest, 5 Edge workflows, TypeScript and build passed. Fictional live checks included two rate limits. Existing records matched the backup. | [Four synthetic screenshots](stage-03c1-semantic-reasoning.md#automated-gallery) | Complete |
 | [03C.2](stage-03c1-semantic-reasoning.md#stage-03c2-free-tier-reliability-refinement) | Free-tier reliability | Codex setting unverified. Mocked provider. | Local recall, retry countdown, message retention and offline rules. | 120 pytest, 12 Vitest and 5 Edge workflows passed. TypeScript and build passed. All 24 entries and three conversations matched the backup. | [Stage 03C.1 gallery](stage-03c1-semantic-reasoning.md#automated-gallery) | Complete |
 | [04](stage-04-language-packs.md) | Portable language packs | Codex setting unverified. No application LLM. | Versioned ZIP, reviewed import, provenance, standalone reader and fictional sample. | 140 pytest, 14 Vitest, six Edge workflows, TypeScript and build passed. All 26 entries and four conversations matched the backup. | [Six screenshots](stage-04-language-packs.md#automated-gallery) | Complete |
+| [04A](stage-04a-playground.md) | Independent language playground | Codex settings unverified. One synthetic Groq call. | Local Gradio ZIP consumer, deterministic retrieval and optional grounded predictions. | Nine Python tests, TypeScript and an isolated Edge workflow passed. | [Six screenshots](stage-04a-playground.md#automated-gallery) | Complete |
+| [04A.1](stage-04a-playground.md#stage-04a1--playground-ui-and-ai-experience-refinement) | Playground refinement | Codex settings unverified. Synthetic Groq tests. | Larger chat, natural responses, collapsible sources and targeted diagnostics. | 14 Python tests, TypeScript, Edge desktop and mobile checks passed. | [Updated gallery](stage-04a-playground.md#refinement-gallery) | Complete |
+| [04A.2](stage-04a-playground.md#stage-04a2--natural-language-understanding-and-usability) | Playground intent recognition | Codex settings unverified. Mocked Groq. | Local summaries, flexible queries, mode toggle and consent reset. | 51 local prompts matched in both modes, 18 Python tests and Edge passed. | [Gallery](stage-04a-playground.md#stage-04a2-gallery) | Complete |
+
+See the [Stage 04 through 04A.2 closure](stage-04a-playground.md#final-closure-for-stage-04-through-04a2) for user-reported verification and the final regression run.
 
 ## Automated evidence capture
+
+For the current Stage 04A.2 gallery, install the [playground dependencies](../examples/language-playground/README.md), free port 7861 and run `npm.cmd run evidence:playground` from frontend. This separate configuration starts only Gradio with a fictional Groq response. It excludes the main application and database.
 
 From the repository root, open the frontend folder and run
 

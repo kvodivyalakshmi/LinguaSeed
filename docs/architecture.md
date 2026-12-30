@@ -95,3 +95,11 @@ The import service validates the ZIP and compares the intended destination again
 | POST `/api/language-packs/import` | Same bytes and destination with required review digest and optional trust flag. Returns installed counts. |
 
 See the [pack specification](language-pack-specification.md) for field definitions and limits.
+
+## Independent playground
+
+The [Gradio example](../examples/language-playground/README.md) runs on loopback port 7860. Its only LinguaSeed runtime dependency is a local copy of the standalone reader. It reads the ZIP directly and maintains a lookup index, recent turns and prediction references in per-session Gradio state. Neither the FastAPI registry nor SQLite is involved. Replacing the pack starts a fresh session of knowledge and resets Groq consent.
+
+Normalized word, spelling, gloss, sentence and example matches run locally. Counts and grammar retrieval read the pack directly. A paired single-slot template can produce a labeled local prediction. With explicit opt-in, other requests use the Groq SDK with bounded, lexically ranked excerpts and recent turns. Returned IDs must belong to the retrieved selection. Target tokens must occur in the cited material. These checks preserve traceability while leaving correctness to human review.
+
+The playground recognizes common pack questions locally in either mode. Explicit translation requests use the lookup index first. The chat header shows the current mode and the opt-in control. Unresolved questions can use a single Groq request for contextual classification and grounded answers. See the [closure record](../evidence/stage-04a-playground.md#final-closure-for-stage-04-through-04a2).

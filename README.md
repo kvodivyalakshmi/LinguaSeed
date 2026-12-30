@@ -17,6 +17,7 @@ Stage 03C.1 adds semantic intent, contextual follow-ups and explanations to conv
 | frontend/ | React and TypeScript application and tests |
 | mcp-server/ | MCP transport adapter |
 | [Language pack specification](docs/language-pack-specification.md) | Portable ZIP format and standalone reader |
+| [Independent playground](examples/language-playground/README.md) | Gradio chat for uploaded packs on port 7860 |
 | [Fictional sample](language-packs/fictional-meadow.zip) | Demonstration data for import and reader tests |
 | deployment/ | Google Cloud deployment configuration |
 
@@ -35,6 +36,10 @@ python -I -S -X utf8 backend\linguaseed_pack.py language-packs\fictional-meadow.
 ```
 
 See the [format and reader examples](docs/language-pack-specification.md) and [Stage 04 evidence](evidence/stage-04-language-packs.md).
+
+## Independent language playground
+
+Use the [playground setup](examples/language-playground/README.md) to explore a ZIP while the main application is stopped. The Gradio example keeps each pack in session memory and answers exact questions locally. Enable AI-assisted conversation for a reviewed pack to try grounded suggestions and follow-ups. The [Stage 04A.2 gallery](evidence/stage-04a-playground.md#stage-04a2-gallery) shows the fictional demonstration.
 
 ## Run locally on Windows PowerShell
 

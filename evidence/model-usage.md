@@ -18,5 +18,9 @@
 | 03C.1 | Semantic reasoning, tests and documentation | Codex | Exact model identifier and reasoning effort are unverified. |
 | 03C.1 | Fictional conversational checks | Groq Python SDK | Configured `openai/gpt-oss-120b` was used for specific-word generation, continuity, translation and explanation. Two HTTP 429 responses interrupted live checks. |
 | 04 | Portable pack implementation, testing, documentation and evidence | Codex, Playwright, Edge and Python | Codex model and reasoning effort unverified. Export, import and the standalone reader use no application LLM. |
+| 04A | Independent playground, tests and gallery | Codex, Gradio, Playwright and Edge | Codex settings unverified. One fictional Groq request used `openai/gpt-oss-120b`. Automated tests and gallery used a mocked provider. |
+| 04A.1 | Playground UI, conversation and diagnostics | Codex, Gradio, Edge and Playwright | Codex settings unverified. Seven fictional completions with `openai/gpt-oss-120b` across baseline and revised settings. Browser capture used a fixture. |
+| 04A.2 | Playground intent routing, UI, tests and documentation | Codex, Gradio, Playwright and Edge | Codex settings unverified. All provider tests used mocks. No live Groq requests. |
+| 04 through 04A.2 closure | Evidence review and regression tests | Codex, Python, Vitest, Playwright and Edge | Codex settings unverified. Mocked provider checks only. No live Groq calls. |
 
 The captures verify the displayed Codex settings. Per-turn attribution would require session logs. Stages 01 and 02 did not use an application LLM provider.
