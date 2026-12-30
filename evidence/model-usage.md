@@ -22,5 +22,7 @@
 | 04A.1 | Playground UI, conversation and diagnostics | Codex, Gradio, Edge and Playwright | Codex settings unverified. Seven fictional completions with `openai/gpt-oss-120b` across baseline and revised settings. Browser capture used a fixture. |
 | 04A.2 | Playground intent routing, UI, tests and documentation | Codex, Gradio, Playwright and Edge | Codex settings unverified. All provider tests used mocks. No live Groq requests. |
 | 04 through 04A.2 closure | Evidence review and regression tests | Codex, Python, Vitest, Playwright and Edge | Codex settings unverified. Mocked provider checks only. No live Groq calls. |
+| 05 | MCP integration, documentation and tests | Codex, Python MCP SDK and unittest | Codex model and reasoning settings unverified. The demo and server used no language model or API credentials. |
+| 05A | Live AI-driven MCP invocation | Codex CLI 0.178.0 and Python MCP SDK | Six completed tool calls in a signed-in Codex session. Exact model and reasoning settings unverified. |
 
 The captures verify the displayed Codex settings. Per-turn attribution would require session logs. Stages 01 and 02 did not use an application LLM provider.

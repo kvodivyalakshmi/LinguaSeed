@@ -1,0 +1,8 @@
+[mcp_servers.linguaseed]
+command = 'C:\Projects\LinguaSeed\integrations\mcp-server\.venv\Scripts\python.exe'
+args = [
+    '-I',
+    'C:\Projects\LinguaSeed\integrations\mcp-server\server.py',
+    '--pack',
+    'C:\Projects\LinguaSeed\language-packs\fictional-meadow.zip',
+]

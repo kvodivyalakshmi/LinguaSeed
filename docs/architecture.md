@@ -4,8 +4,8 @@
 | --- | --- |
 | React and TypeScript | Language registration, teaching chat and forms, vocabulary and grammar management, review queue, translation, and evaluation dashboard |
 | FastAPI | REST operations for language registration, teaching, review, packs, translation, and evaluation |
-| Application services | Language-scoped authorization, review transitions, publication, and retrieval orchestration shared by REST and MCP |
-| MCP server | Scoped tools backed by the same services or authenticated API |
+| Application services | Language-scoped authorization, review transitions, publication, and REST retrieval orchestration |
+| MCP server | Read-only stdio tools over one validated language pack |
 | SQLite repositories | Language configuration, contributions, revisions, review decisions, pack releases, and evaluation runs |
 | Provider and retrieval adapters | Replaceable generation and embedding interfaces. Start with exact and lexical retrieval. Evaluate quality before adding a vector database. |
 
@@ -103,3 +103,9 @@ The [Gradio example](../examples/language-playground/README.md) runs on loopback
 Normalized word, spelling, gloss, sentence and example matches run locally. Counts and grammar retrieval read the pack directly. A paired single-slot template can produce a labeled local prediction. With explicit opt-in, other requests use the Groq SDK with bounded, lexically ranked excerpts and recent turns. Returned IDs must belong to the retrieved selection. Target tokens must occur in the cited material. These checks preserve traceability while leaving correctness to human review.
 
 The playground recognizes common pack questions locally in either mode. Explicit translation requests use the lookup index first. The chat header shows the current mode and the opt-in control. Unresolved questions can use a single Groq request for contextual classification and grounded answers. See the [closure record](../evidence/stage-04a-playground.md#final-closure-for-stage-04-through-04a2).
+
+## Independent MCP integration
+
+The [MCP server](../integrations/mcp-server/README.md) loads a pack once at startup using the same standalone reader as the export workflow. The client launches the Python process and exchanges protocol messages through stdin and stdout. No application service, SQLite connection, model or listener is involved.
+
+The server projects public linguistic fields into typed records and indexes normalized target text, glosses and alternative forms. Exact matches return saved lessons. Search, grammar and examples use bounded lexical retrieval. Results include pack version and portable source IDs. Missing evidence produces an empty result with a helpful message. Only the external assistant can interpret or generate new language. See the [Stage 05 diagram and evidence](../evidence/stage-05-mcp-integration.md).

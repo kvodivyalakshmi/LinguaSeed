@@ -1,0 +1,22 @@
+Initialized LinguaSeed over stdio (MCP 2025-11-25)
+Tools: get_language_info, lookup_word, translate_sentence, search_knowledge, get_grammar_rules, get_examples
+Language: Fictional Meadow | Pack 1.0.0 | Latin
+Counts: alternative_forms=1, grammar=1, sentences=1, vocabulary=2
+Vocabulary search [confirmed]
+  nóru = tree (word-1)
+  Alternatives: noru
+Look up tree [confirmed]
+  nóru = tree (word-1)
+  Alternatives: noru
+Reverse lookup nóru [confirmed]
+  nóru = tree (word-1)
+  Alternatives: noru
+Examples [confirmed]
+  ra nóru di = I see the tree (sentence-1)
+Sentence translation [confirmed]
+  ra nóru di = I see the tree (sentence-1)
+Grammar [confirmed]
+  Fictional observations = Put a noun between the two fixed words. (rule-1)
+  Pattern: ra + [noun] + di
+Unknown word [missing]
+  No matching word or spelling. Try search_knowledge with a shorter term.

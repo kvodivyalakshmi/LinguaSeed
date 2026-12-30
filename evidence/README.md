@@ -1,10 +1,10 @@
 # Codex Evidence Pack
 
-This index covers completed LinguaSeed AI development stages. Each stage record preserves its original prompt, implementation decisions, verification results, and screenshot evidence. See the [model usage log](model-usage.md) for the source and limits of model attribution.
+This index covers completed LinguaSeed AI development stages. Each stage record preserves its original prompt, implementation decisions, verification results, and evidence artifacts. See the [model usage log](model-usage.md) for the source and limits of model attribution.
 
 ## Development progress
 
-| Stage | Objective | Model used | Implementation summary | Test results | Screenshot references | Completion status |
+| Stage | Objective | Model used | Implementation summary | Test results | Evidence artifacts | Completion status |
 | --- | --- | --- | --- | --- | --- | --- |
 | [01](stage-01-planning.md) | Plan and initialize LinguaSeed AI | GPT-6.2-Sol, medium, as shown in Codex | Defined architecture, database design, the roadmap, contributor rules, and the initial directory scaffold. | Verified 16 scaffold files and eight relative Markdown links. Application tests did not apply. | [Model selection](screenshots/stage-01/01-model-selection.png) | Complete |
 | [02](stage-02-foundations.md) | Build the application foundations and language registry | GPT-6.2-Sol, medium, as shown in Codex. Built-in ImageGen for the homepage illustration, exact image model unspecified. | Implemented the FastAPI and SQLite registry, migrations, homepage, searchable dashboard, registration form, and language details. | 13 pytest, three Vitest, and one Playwright test passed. TypeScript and production build passed. The project owner manually registered Sourashtra with Latin, Tamil, and Sourashtra scripts. | [Model selection](screenshots/stage-02/01-model-selection.png), [application and API gallery](stage-02-foundations.md#screenshot-gallery) | Complete |
@@ -19,6 +19,8 @@ This index covers completed LinguaSeed AI development stages. Each stage record 
 | [04A](stage-04a-playground.md) | Independent language playground | Codex settings unverified. One synthetic Groq call. | Local Gradio ZIP consumer, deterministic retrieval and optional grounded predictions. | Nine Python tests, TypeScript and an isolated Edge workflow passed. | [Six screenshots](stage-04a-playground.md#automated-gallery) | Complete |
 | [04A.1](stage-04a-playground.md#stage-04a1--playground-ui-and-ai-experience-refinement) | Playground refinement | Codex settings unverified. Synthetic Groq tests. | Larger chat, natural responses, collapsible sources and targeted diagnostics. | 14 Python tests, TypeScript, Edge desktop and mobile checks passed. | [Updated gallery](stage-04a-playground.md#refinement-gallery) | Complete |
 | [04A.2](stage-04a-playground.md#stage-04a2--natural-language-understanding-and-usability) | Playground intent recognition | Codex settings unverified. Mocked Groq. | Local summaries, flexible queries, mode toggle and consent reset. | 51 local prompts matched in both modes, 18 Python tests and Edge passed. | [Gallery](stage-04a-playground.md#stage-04a2-gallery) | Complete |
+| [05](stage-05-mcp-integration.md) | Read-only MCP integration | Codex settings unverified. No application LLM. | Six stdio tools, standalone client and optional Codex configuration. | 11 MCP tests, 20 pack tests and 18 playground tests passed. | [Demo](stage-05/demo.txt), [tests](stage-05/tests.txt) | Complete |
+| [05A](stage-05a-codex-mcp.md) | Live Codex MCP integration | Codex CLI, exact model unverified | Local stdio registration and private pack verification | Six tools discovered, six live calls completed | [Sanitized results](stage-05a-codex-mcp.md#test-and-review) | Complete |
 
 See the [Stage 04 through 04A.2 closure](stage-04a-playground.md#final-closure-for-stage-04-through-04a2) for user-reported verification and the final regression run.
 

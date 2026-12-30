@@ -15,7 +15,7 @@ Stage 03C.1 adds semantic intent, contextual follow-ups and explanations to conv
 | [Evidence pack](evidence/README.md) | Stage records and model usage |
 | backend/ | FastAPI application and tests |
 | frontend/ | React and TypeScript application and tests |
-| mcp-server/ | MCP transport adapter |
+| [MCP integration](integrations/mcp-server/README.md) | Read-only stdio server and demonstration client |
 | [Language pack specification](docs/language-pack-specification.md) | Portable ZIP format and standalone reader |
 | [Independent playground](examples/language-playground/README.md) | Gradio chat for uploaded packs on port 7860 |
 | [Fictional sample](language-packs/fictional-meadow.zip) | Demonstration data for import and reader tests |
@@ -40,6 +40,10 @@ See the [format and reader examples](docs/language-pack-specification.md) and [S
 ## Independent language playground
 
 Use the [playground setup](examples/language-playground/README.md) to explore a ZIP while the main application is stopped. The Gradio example keeps each pack in session memory and answers exact questions locally. Enable AI-assisted conversation for a reviewed pack to try grounded suggestions and follow-ups. The [Stage 04A.2 gallery](evidence/stage-04a-playground.md#stage-04a2-gallery) shows the fictional demonstration.
+
+## Read-only MCP server
+
+An external assistant can use a validated ZIP through six local tools for language information, lookup, sentence translation, search, grammar and examples. The [independent setup and Codex CLI guide](integrations/mcp-server/README.md) covers Windows CMD, portable installation and optional registration. The [Stage 05 record](evidence/stage-05-mcp-integration.md) includes the fictional demonstration and test results.
 
 ## Run locally on Windows PowerShell
 

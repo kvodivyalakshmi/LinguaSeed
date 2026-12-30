@@ -1,0 +1,13 @@
+test_bidirectional_words_and_variants ... ok
+test_discovery_and_info ... ok
+test_exact_sentences_and_missing ... ok
+test_search_rules_and_examples ... ok
+test_standalone_copy_with_network_and_sqlite_blocked ... ok
+test_unicode_examples_and_privacy ... ok
+test_validation ... ok
+test_checksum_and_unsafe_paths ... ok
+test_codex_template ... ok
+test_invalid_archives_do_not_pollute_stdout ... ok
+test_startup_configuration ... ok
+
+11 tests passed.

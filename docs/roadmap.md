@@ -16,7 +16,8 @@
 | 04A.1 Playground refinement | Conversational answers, responsive layout and Groq error diagnostics | [Complete](../evidence/stage-04a-playground.md#stage-04a1--playground-ui-and-ai-experience-refinement) |
 | 04A.2 Playground intent and usability | Local metadata and paraphrases, accessible mode control and user verification | [Complete](../evidence/stage-04a-playground.md#final-closure-for-stage-04-through-04a2) |
 | Future translation and evaluation | Extend the conversational prototype into a translation workspace and evaluate predictions with speaker-reviewed cases | Future |
-| 05 MCP integration and evaluation | Expose scoped knowledge tools and measure results with speaker-reviewed cases | Future |
+| 05 MCP integration | Independent read-only stdio server, six pack tools, demonstration client and fictional tests | [Complete](../evidence/stage-05-mcp-integration.md) |
+| 05A Live Codex MCP integration | Local registration, discovery and AI-driven calls | [Complete](../evidence/stage-05a-codex-mcp.md) |
 | 06 Deployment, evidence consolidation and competition submission | Verify safe deployment or runnable release, repository, evidence, and submission | Future |
 
 ## Future community and advanced capabilities
