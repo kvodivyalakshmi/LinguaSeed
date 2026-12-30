@@ -38,7 +38,7 @@ if __name__ == "__main__":
                     return TurnResult(intent="explanation", entities=["ra", "ka"], prediction_index=0)
                 if message == "I wanted to learn one sentence":
                     return TurnResult(intent="follow_up", count=1, continuation="repeat", prediction_index=0)
-                if message == "how to i say the sky is bright in fictional meadow":
+                if message == "how to i say the sky is bright in fictional meadow context":
                     return TurnResult(intent="translation", target_meaning="the sky is bright")
                 if message == "I want to teach you a word":
                     return TurnResult(intent="start", requested_meaning="food",

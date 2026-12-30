@@ -68,6 +68,7 @@ def test_duplicate_normalized_slug(client):
     {**ALPHA, "name": "   "},
     {**ALPHA, "scripts": []},
     {**ALPHA, "scripts": ["Latin", "latin"]},
+    {**ALPHA, "scripts": ["Test A", "test  a"]},
     {**ALPHA, "code": "bad code"},
 ])
 def test_invalid_registrations(client, payload):
@@ -97,3 +98,12 @@ def test_local_cors_preflight(client):
     })
     assert response.status_code == 200
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_default_cors_rejects_external_origin(client):
+    response = client.options("/api/languages", headers={
+        "Origin": "https://fixture.invalid",
+        "Access-Control-Request-Method": "POST",
+    })
+    assert response.status_code == 400
+    assert "access-control-allow-origin" not in response.headers

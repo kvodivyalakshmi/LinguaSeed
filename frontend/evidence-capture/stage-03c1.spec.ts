@@ -7,7 +7,7 @@ const files = ['01-specific-word.png', '02-follow-up.png', '03-explanation.png',
 test('Stage 03C.1 contextual reasoning with fictional lessons', async ({ page, request }, testInfo) => {
   const { capture, publish } = createGallery('stage-03c1', testInfo)
   const response = await request.post(isolatedApiOrigin + '/api/languages', {
-    data: { name: 'Fictional Meadow', scripts: ['Latin'], description: 'Synthetic teaching exercise' },
+    data: { name: 'Fictional Meadow Context', scripts: ['Latin'], description: 'Synthetic teaching exercise' },
   })
   expect(response.status()).toBe(201)
   const language = await response.json()
@@ -48,7 +48,7 @@ test('Stage 03C.1 contextual reasoning with fictional lessons', async ({ page, r
   await expect(page.locator('.chat-message.assistant').last().getByText(/Fictional observation/)).toBeVisible()
   await capture(page, files[2])
   await page.getByRole('button', { name: 'New conversation' }).click()
-  const translated = await send('how to i say the sky is bright in fictional meadow')
+  const translated = await send('how to i say the sky is bright in fictional meadow context')
   expect(translated.origin).toBe('retrieval')
   await expect(page.getByText('sela ven', { exact: true })).toBeVisible()
   await capture(page, files[3])

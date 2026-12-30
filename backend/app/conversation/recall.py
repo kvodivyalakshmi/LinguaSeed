@@ -22,17 +22,22 @@ def matching_words(entries: list[EntryRead], word: str) -> list[EntryRead]:
 
 
 def lookup(entries: list[EntryRead], word: str) -> str:
-    return describe(matching_words(entries, word))
+    return describe(matching_words(entries, word), word)
 
 
-def describe(entries: list[EntryRead]) -> str:
+def describe(entries: list[EntryRead], word: str) -> str:
     matches = []
     for entry in entries:
         rev = entry.revision
-        meanings = ", ".join([rev.meaning, *rev.additional_meanings])
         context = f" ({rev.context})" if rev.context else ""
-        matches.append(f"{rev.text} means {meanings}{context}.")
-    return "\n".join(matches) or "I don’t have a confirmed meaning for that word yet."
+        variants = [v for v in rev.variants if normalize(v.text) == normalize(word)]
+        if normalize(rev.text) == normalize(word) or any(not v.meaning for v in variants):
+            meanings = ", ".join([rev.meaning, *rev.additional_meanings])
+            matches.append(f"{rev.text} means {meanings}{context}.")
+        for variant in variants:
+            if variant.meaning:
+                matches.append(f"{variant.text} means {variant.meaning}{context}.")
+    return "\n".join(dict.fromkeys(matches)) or "I don’t have a confirmed meaning for that word yet."
 
 
 def summary(entries: list[EntryRead], kind: Kind | None = None, count_only: bool = False) -> str:
@@ -110,4 +115,4 @@ def recall(text: str, entries: list[EntryRead], last_word: str | None) -> Recall
         if matching:
             return Recall(f"Yes, “{word}” is in your confirmed vocabulary.", word)
         return Recall(f"I don’t have “{word}” in your confirmed vocabulary yet.", word)
-    return Recall(describe(matching), word)
+    return Recall(describe(matching, word), word)

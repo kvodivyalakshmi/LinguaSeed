@@ -41,7 +41,10 @@ class LanguageCreate(BaseModel):
     @field_validator("scripts")
     @classmethod
     def validate_scripts(cls, values: list[str]) -> list[str]:
+        # Keep older registrations readable even if internal whitespace differs.
         normalized = {unicodedata.normalize("NFKC", value).casefold() for value in values}
+        if cls is LanguageCreate:
+            normalized = {" ".join(value.split()) for value in normalized}
         if len(normalized) != len(values):
             raise ValueError("Writing scripts must be distinct.")
         return values

@@ -1,10 +1,11 @@
+import sqlite3
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import ValidationError
 from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
 from linguaseed_pack import MAX_UPLOAD, PackError
@@ -32,6 +33,15 @@ async def upload(request: Request):
 Archive = Annotated[bytes, Depends(upload)]
 
 
+def begin_write(session: Session):
+    try:
+        session.execute(text("BEGIN IMMEDIATE"))
+    except OperationalError as error:
+        if getattr(error.orig, "sqlite_errorcode", None) not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+            raise
+        raise HTTPException(503, "The database is busy. Try again shortly.", headers={"Retry-After": "2"}) from None
+
+
 @router.get("/languages/{language_id}/pack")
 def preview_export(workspace: Workspace):
     return export_preview(*workspace)
@@ -42,7 +52,7 @@ def download(workspace: Workspace, options: Options):
     language, repository = workspace
     session = repository.session
     try:
-        session.execute(text("BEGIN IMMEDIATE"))
+        begin_write(session)
         binary = export(language, repository, options)
         session.commit()
     except PackConflict as error:
@@ -71,7 +81,7 @@ def confirm_import(request: Request, binary: Archive, review: Annotated[str, Que
                    language_id: UUID | None = None, trust: bool = False):
     with Session(request.app.state.engine) as session:
         try:
-            session.execute(text("BEGIN IMMEDIATE"))
+            begin_write(session)
             result = import_pack(session, binary, str(language_id) if language_id else None, review, trust)
             session.commit()
             return result

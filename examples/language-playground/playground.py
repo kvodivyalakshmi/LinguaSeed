@@ -174,12 +174,14 @@ def construct(session, requested):
     for rule in pack.grammar:
         pattern, meaning = rule.get("pattern", ""), rule.get("meaning", "")
         slot = re.search(r"\[([^\[\]]+)\]", pattern)
-        if (not slot or pattern.count("[") != 1 or pattern.count("]") != 1
+        if (normal(rule["meaning_language"]) != "english" or not slot
+                or pattern.count("[") != 1 or pattern.count("]") != 1
                 or meaning.count(slot[0]) != 1 or meaning.count("[") != 1 or meaning.count("]") != 1
                 or rule.get("exceptions")):
             continue
         for word in pack.vocabulary:
-            if normal(word.get("category", "")) != normal(slot[1]) or word["script"] != rule["script"]:
+            if (normal(word["meaning_language"]) != "english"
+                    or normal(word.get("category", "")) != normal(slot[1]) or word["script"] != rule["script"]):
                 continue
             if requested and not any(normal(requested) in (normal(text), normal(gloss))
                                      for text, gloss, _ in session.pairs(word)):

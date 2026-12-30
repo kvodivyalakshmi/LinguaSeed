@@ -1,0 +1,35 @@
+{
+  "known": [
+    ["lamp", "lúmi"], ["boat", "pavo"], ["bell", "teli"], ["stone", "moro"],
+    ["star", "feni"], ["shell", "daku"], ["bridge", "sivo"], ["cloud", "vani"]
+  ],
+  "reverse": [
+    ["lúmi", "lamp"], ["pavo", "boat"], ["teli", "bell"], ["moro", "stone"],
+    ["feni", "star"], ["daku", "shell"], ["sivo", "bridge"], ["vani", "cloud"]
+  ],
+  "sentence": [
+    ["I see the lamp", "za lúmi ko"], ["za pavo ko", "I see the boat"],
+    ["I hear the bell", "ni teli"], ["vo moro", "I hold the stone"]
+  ],
+  "grammar": [
+    ["Sight", "za + [noun] + ko"], ["Sound", "ni + [noun]"]
+  ],
+  "spelling": [
+    ["lumi", "lamp"], ["pavu", "boat"], ["tellí", "bell"], ["móro", "stone"]
+  ],
+  "held_out": [
+    ["star", "za feni ko", "I see the star"],
+    ["shell", "za daku ko", "I see the shell"],
+    ["bridge", "za sivo ko", "I see the bridge"],
+    ["cloud", "za vani ko", "I see the cloud"],
+    ["bell", "za teli ko", "I see the bell"]
+  ],
+  "unknown": ["moon", "quax", "river", "spoon"],
+  "insufficient": ["I see the moon", "I hear the cloud", "I hold the bridge"],
+  "duplicate": ["lúmi", "za pavo ko"],
+  "follow_up": [
+    ["What does lúmi mean?", "What does it mean?", "lúmi means lamp."],
+    ["What does daku mean?", "What does that word mean?", "daku means shell."],
+    ["What does sivo mean?", "Have you saved this word?", "Yes, “sivo” is in your confirmed vocabulary."]
+  ]
+}

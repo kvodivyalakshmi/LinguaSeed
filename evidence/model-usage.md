@@ -24,5 +24,7 @@
 | 04 through 04A.2 closure | Evidence review and regression tests | Codex, Python, Vitest, Playwright and Edge | Codex settings unverified. Mocked provider checks only. No live Groq calls. |
 | 05 | MCP integration, documentation and tests | Codex, Python MCP SDK and unittest | Codex model and reasoning settings unverified. The demo and server used no language model or API credentials. |
 | 05A | Live AI-driven MCP invocation | Codex CLI 0.178.0 and Python MCP SDK | Six completed tool calls in a signed-in Codex session. Exact model and reasoning settings unverified. |
+| 06 | Engineering review, evaluation, regression fixes and documentation | Codex, Python, npm, Playwright and Edge | Exact Codex model and reasoning settings unverified. Local retrieval and rule construction, simulated provider failures and mocked outputs. Zero live Groq calls. |
+| 06A | Release review, dependency checks and evidence cleanup | Codex, Python, npm, Edge and Playwright | Exact Codex settings unverified. Fictional fixtures and mocked providers. No live Groq calls. Original model evidence retained with privacy masks. |
 
 The captures verify the displayed Codex settings. Per-turn attribution would require session logs. Stages 01 and 02 did not use an application LLM provider.

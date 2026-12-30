@@ -45,6 +45,16 @@ def test_local_questions_need_no_provider(client, registry, sdk):
     sdk.assert_not_called()
 
 
+def test_variant_gloss_and_follow_up(client, registry, sdk):
+    path = registry[0]
+    teach(client, path, "vocabulary", {"text": "mavi", "meaning": "sand", "script": "Latin",
+                                      "variants": [{"kind": "spelling", "text": "mave", "meaning": "dust"}]})
+    url = start(client, path)
+    for version, question in enumerate(["What does MAVE mean?", "What does it mean?"]):
+        assert turn(client, url, question, version)["messages"][-1]["text"] == "mave means dust."
+    sdk.assert_not_called()
+
+
 def test_contextual_questions_still_use_semantics(client, registry, sdk):
     path, _ = registry
     sdk.return_value = completion('{"intent":"discussion","reply":"Let’s compare the examples."}')

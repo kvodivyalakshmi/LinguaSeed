@@ -1,0 +1,23 @@
+{
+  "language": {"name": "Fictional Lantern", "scripts": ["Latin"], "code": "qaa"},
+  "vocabulary": [
+    {"text": "lúmi", "meaning": "lamp", "variants": [{"kind": "spelling", "text": "lumi"}]},
+    {"text": "pavo", "meaning": "boat", "variants": [{"kind": "spelling", "text": "pavu"}]},
+    {"text": "teli", "meaning": "bell", "variants": [{"kind": "spelling", "text": "tellí"}]},
+    {"text": "moro", "meaning": "stone", "variants": [{"kind": "spelling", "text": "móro"}]},
+    {"text": "feni", "meaning": "star"},
+    {"text": "daku", "meaning": "shell"},
+    {"text": "sivo", "meaning": "bridge"},
+    {"text": "vani", "meaning": "cloud"}
+  ],
+  "sentences": [
+    {"text": "za lúmi ko", "meaning": "I see the lamp"},
+    {"text": "za pavo ko", "meaning": "I see the boat"},
+    {"text": "ni teli", "meaning": "I hear the bell"},
+    {"text": "vo moro", "meaning": "I hold the stone"}
+  ],
+  "grammar": [
+    {"text": "Sight", "pattern": "za + [noun] + ko", "meaning": "I see the [noun]", "explanation": "Place the noun between za and ko."},
+    {"text": "Sound", "pattern": "ni + [noun]", "meaning": "I hear the [noun]", "explanation": "Place the noun after ni.", "exceptions": "Only the recorded example is supported."}
+  ]
+}

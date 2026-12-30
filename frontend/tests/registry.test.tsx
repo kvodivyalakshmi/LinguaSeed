@@ -3,6 +3,14 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../src/App'
+import { send } from '../src/api'
+
+test('validation errors with numeric or missing locations show the server message', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({
+    detail: [{ loc: ['body', 0], msg: 'Invalid item' }, { msg: 'Missing field' }],
+  }, { status: 422 })))
+  await expect(send('/languages')).rejects.toThrow('Invalid item Missing field')
+})
 
 const fixture = {
   id: 'a0d6534f-a204-4ee3-b43b-c63a3899e931', name: 'Fixture Alpha', native_name: 'துளிர்',

@@ -10,7 +10,7 @@ const files = [
 test('Stage 03C grounded generation and feedback in a fictional language', async ({ page, request }, testInfo) => {
   const { capture, publish } = createGallery('stage-03c', testInfo)
   const response = await request.post(isolatedApiOrigin + '/api/languages', {
-    data: { name: 'Fictional Meadow', scripts: ['Latin'], description: 'Synthetic teaching exercise' },
+    data: { name: 'Fictional Meadow Predictions', scripts: ['Latin'], description: 'Synthetic teaching exercise' },
   })
   expect(response.status()).toBe(201)
   const language = await response.json()

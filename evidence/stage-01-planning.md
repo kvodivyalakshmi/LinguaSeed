@@ -92,7 +92,7 @@ Provide a summary of the architecture, files
 created and recommended next steps.
 ```
 
-The follow-up set the project location to `C:\Users\91999\Desktop\Projects\LinguaSeed`.
+The follow-up set the project location to `<PROJECT_ROOT>`.
 
 ## Decisions
 

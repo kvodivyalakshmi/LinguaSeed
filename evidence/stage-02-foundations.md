@@ -74,7 +74,7 @@ The default PowerShell sandbox helper failed to start. Project reads, writes, an
 
 ## Manual verification
 
-The project owner confirmed that the website ran locally and that Sourashtra was registered with Latin, Tamil, and Sourashtra writing scripts. The supplied dashboard and detail captures show the saved record with those three script tags and zero vocabulary, sentence, and grammar-rule counts. Swagger shows a successful `GET /api/languages` response with the same record and scripts.
+The project owner confirmed that the website ran locally and that Sourashtra was registered with Latin, Tamil, and Sourashtra writing scripts. The original captures recorded the registry, details and a successful `GET /api/languages` response. Stage 06A replaced those three captures with a fictional registration in a disposable database. The original manual result remains recorded here.
 
 The automated test results are recorded above. The initial empty SQLite count was measured before the manual registration.
 
@@ -96,21 +96,21 @@ The automated test results are recorded above. The initial empty SQLite count wa
 
 *The registration form before entry, with required fields and writing-script options.*
 
-![Language registry showing one Sourashtra record with three scripts and zero knowledge counts](screenshots/stage-02/05-language-dashboard.png)
+![Fictional Lantern registry with zero knowledge counts](screenshots/stage-02/05-language-dashboard.png)
 
-*The populated registry shows the Sourashtra card, script tags, and search field.*
+*Stage 06A recreation with Fictional Lantern and two scripts.*
 
-![Sourashtra details with Latin, Tamil, and Sourashtra script tags and Coming Soon features](screenshots/stage-02/06-language-details.png)
+![Fictional Lantern details with two script tags](screenshots/stage-02/06-language-details.png)
 
-*The saved record shows all three scripts, zero knowledge counts, and the six planned features.*
+*Stage 06A recreation showing the current language detail page.*
 
 ![FastAPI Swagger UI showing the health and three language routes](screenshots/stage-02/07-swagger-api.png)
 
 *Swagger displays the four Stage 02 API operations.*
 
-![Swagger GET languages response showing HTTP 200 and the saved Sourashtra record](screenshots/stage-02/08-test-results.png)
+![Swagger GET languages response with the fictional registration](screenshots/stage-02/08-test-results.png)
 
-*Manual API verification. The language list returned HTTP 200 and the saved Sourashtra record with all three scripts.*
+*Stage 06A recreation of the list request with the fictional record.*
 
 ## Limitations and pending verification
 

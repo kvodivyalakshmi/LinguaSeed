@@ -155,13 +155,17 @@ test('Stage 03A.1 desktop evidence gallery (fictional fixtures only)', async ({ 
   await openPage(page, '/languages', '/api/languages')
   await expect(page.getByRole('heading', { name: languageName, exact: true })).toBeVisible()
   await expect(page.getByText('You have taught 5 words, 5 sentences and 1 grammar rule.')).toBeVisible()
-  await expect(page.locator('.counts div').filter({ hasText: 'Ready to use' }).locator('dd')).toHaveText('11')
+  const profile = page.locator('.panel').filter({ has: page.getByText(languageName, { exact: true }) })
+  await expect(profile.locator('.counts div').filter({ hasText: 'Ready to use' }).locator('dd')).toHaveText('11')
   await capture(page, filenames[0])
 
   // Capture the real generated FastAPI documentation, served by the isolated API.
   await page.goto(isolatedApiOrigin + '/docs', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('.swagger-ui .info .title')).toContainText('LinguaSeed AI', { timeout: 25_000 })
-  await expect(page.locator('.opblock')).toHaveCount(11)
+  const schema = await (await request.get(isolatedApiOrigin + '/openapi.json')).json()
+  const operations = Object.values<Record<string, unknown>>(schema.paths).reduce(
+    (total, path) => total + Object.keys(path).length, 0)
+  await expect(page.locator('.opblock')).toHaveCount(operations)
   await expect(page.locator('.opblock').filter({ hasText: '/knowledge-stats' })).toBeVisible()
   await capture(page, filenames[10], true)
   await publish(filenames)

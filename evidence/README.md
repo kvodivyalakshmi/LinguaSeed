@@ -21,8 +21,10 @@ This index covers completed LinguaSeed AI development stages. Each stage record 
 | [04A.2](stage-04a-playground.md#stage-04a2--natural-language-understanding-and-usability) | Playground intent recognition | Codex settings unverified. Mocked Groq. | Local summaries, flexible queries, mode toggle and consent reset. | 51 local prompts matched in both modes, 18 Python tests and Edge passed. | [Gallery](stage-04a-playground.md#stage-04a2-gallery) | Complete |
 | [05](stage-05-mcp-integration.md) | Read-only MCP integration | Codex settings unverified. No application LLM. | Six stdio tools, standalone client and optional Codex configuration. | 11 MCP tests, 20 pack tests and 18 playground tests passed. | [Demo](stage-05/demo.txt), [tests](stage-05/tests.txt) | Complete |
 | [05A](stage-05a-codex-mcp.md) | Live Codex MCP integration | Codex CLI, exact model unverified | Local stdio registration and private pack verification | Six tools discovered, six live calls completed | [Sanitized results](stage-05a-codex-mcp.md#test-and-review) | Complete |
+| [06](stage-06-evaluation-review.md) | Evaluation and engineering review | Codex, exact settings unverified | Fictional round trip, validation and recall fixes, dependency updates and gallery isolation | 43/43 cases, 143 pytest, 19 playground, 11 MCP, 14 Vitest, 13 Edge workflows, TypeScript and build passed | [Evaluation](../docs/evaluation-report.md), [review](../docs/code-review.md), [lifecycle](stage-06-evaluation-review.md#competition-lifecycle) | Review complete, release pending |
+| [06A](stage-06a-release-readiness.md) | Public release readiness | Codex, exact settings unverified | Dependency updates, evidence redaction and local release verification | 145 pytest, 19 playground, 11 MCP, 15 Vitest, 13 Edge workflows and 43 fictional cases | [Review](../docs/code-review.md#stage-06a-disposition), [hosting assessment](../docs/stage-08a-hosting.md) | Local demo ready, publication pending |
 
-See the [Stage 04 through 04A.2 closure](stage-04a-playground.md#final-closure-for-stage-04-through-04a2) for user-reported verification and the final regression run.
+See the [Stage 04 through 04A.2 closure](stage-04a-playground.md#final-closure-for-stage-04-through-04a2) for user-reported verification and the earlier regression run.
 
 ## Automated evidence capture
 
@@ -43,6 +45,8 @@ The [automated test report](stage-03a1-test-results.md) includes the observed re
 
 ## Evidence still to capture
 
+- Stage 06A prepared a redacted snapshot. Remaining work includes advisory review, submission confirmation and independent speaker ratings for linguistic claims. See the [release checklist](stage-06-evaluation-review.md#competition-lifecycle).
+
 - The Stage 03B Codex model setting and reasoning effort remain unverified.
 - The Stage 03A.1 model setting and the evidence-automation session model and reasoning effort remain unverified. Capture each applicable setting if available.
 - Stage 03A and 03A.1 now have all eleven requested desktop screenshots. The current gallery is supplemental evidence from the Stage 03A.1 implementation.
@@ -53,6 +57,4 @@ The [automated test report](stage-03a1-test-results.md) includes the observed re
 
 ## Publishing review
 
-A visual review found no visible credentials, access tokens, or private speaker data. The Stage 01 notes include a local Windows user-profile path. The Stage 01 and Stage 02 Codex captures expose local working paths, and the Swagger overview includes a browser profile avatar. Crop or mask those details in any public copy if they are unnecessary. The details page and Swagger response also show a local record UUID, and the response shows timestamps. Those are ordinary application metadata and can be omitted from public screenshots if desired.
-
-Preserve the original evidence privately if publishing redacted copies. Keep credentials and private speaker data out of future records, and identify any redactions.
+Stage 06A replaced a personal path with a placeholder, masked identifying areas of historical captures and regenerated three registry and API images with fictional data. Earlier commits retain original metadata. Use the reviewed source snapshot for distribution. See the [release record](stage-06a-release-readiness.md).

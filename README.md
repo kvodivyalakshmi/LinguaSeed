@@ -4,7 +4,15 @@
 
 LinguaSeed AI is a personal, human-teachable language extension platform for underrepresented languages. A native speaker can teach vocabulary, sentences, and grammar through structured forms, confirm the material, and correct it over time. Speakers can also teach through conversation with a Groq-powered learner. Sourashtra is the first proof of concept, and additional languages are configured at runtime.
 
-Stage 03C.1 adds semantic intent, contextual follow-ups and explanations to conversational teaching. Review and save a word, sentence, or rule to make it immediately ready for personal use. Older unconfirmed entries can be confirmed explicitly. Browse your knowledge, correct entries, and inspect earlier revisions.
+Review and save a word, sentence, or rule to make it immediately ready for personal use. Older unconfirmed entries can be confirmed explicitly. Browse your knowledge, correct entries, and inspect earlier revisions.
+
+**Stage 06A** verified the local release on Python 3.13.17 and Node 24.15.0. Keep the existing Git history private. Review the [release record](evidence/stage-06a-release-readiness.md) and [public hosting requirements](docs/stage-08a-hosting.md) before distribution.
+
+**Stage 06** verified the local workflow with 43 fictional cases. Run the evaluation from the repository root after installing the three Python environments. It creates disposable databases and uses a fictional ZIP with offline consumers. See the [evaluation report](docs/evaluation-report.md), [code review](docs/code-review.md) and [competition checklist](evidence/stage-06-evaluation-review.md#competition-lifecycle). Resolve the remaining dependency and evidence issues before publishing.
+
+```cmd
+backend\.venv\Scripts\python.exe -X utf8 evaluation\run.py
+```
 
 | Path | Purpose |
 | --- | --- |
@@ -19,9 +27,9 @@ Stage 03C.1 adds semantic intent, contextual follow-ups and explanations to conv
 | [Language pack specification](docs/language-pack-specification.md) | Portable ZIP format and standalone reader |
 | [Independent playground](examples/language-playground/README.md) | Gradio chat for uploaded packs on port 7860 |
 | [Fictional sample](language-packs/fictional-meadow.zip) | Demonstration data for import and reader tests |
-| deployment/ | Google Cloud deployment configuration |
+| evaluation/ | Fictional lessons, held-out cases and offline round-trip runner |
 
-Empty implementation directories use .gitkeep files so they can be tracked when Git is initialized.
+Use the local single-speaker setup on loopback. For a fresh demo, leave provider credentials unset, start the backend and frontend below, then import the fictional sample from the registry. Review and explicitly trust the sample to enable retrieval. Search for “tree” or inspect the saved sentence. The independent reader and MCP demo also work without a key. The API has no authentication. The backend can send conversational context to Groq when configured. The independent playground starts offline, and an MCP client can pass returned lessons to its model.
 
 ## Portable language packs
 
@@ -46,6 +54,8 @@ Use the [playground setup](examples/language-playground/README.md) to explore a 
 An external assistant can use a validated ZIP through six local tools for language information, lookup, sentence translation, search, grammar and examples. The [independent setup and Codex CLI guide](integrations/mcp-server/README.md) covers Windows CMD, portable installation and optional registration. The [Stage 05 record](evidence/stage-05-mcp-integration.md) includes the fictional demonstration and test results.
 
 ## Run locally on Windows PowerShell
+
+For a disposable demo choose a new empty directory and set the database path in the backend terminal before migrating. Keep both services on loopback. The playground also checks the backend configuration when its own file is absent. Leave both files absent and clear any inherited Groq key for an offline demo.
 
 Before upgrading an existing database, stop the backend and back up the configured SQLite database. The default location is `local-data/linguaseed.sqlite3`.
 
@@ -81,7 +91,7 @@ Use **Correct**, **Needs correction**, **Alternative expression** or **Skip**. R
 
 For local construction, save a grammar rule with a single slot such as `[noun]`, `[verb]` or `[adjective]`. Supply a matching English pattern or a bilingual example with a confirmed word in that slot. The vocabulary category and script must match. The learner treats the pattern as plain text.
 
-For chat, copy `backend/.env.example` to `backend/.env` if the file is absent. Set `GROQ_API_KEY` there and optionally set `GROQ_MODEL`. The default is `openai/gpt-oss-120b`. The backend reads the file on each turn. Keep it private. Forms work without a Groq account.
+Adding a backend key enables external processing for eligible chat turns. For chat, copy `backend/.env.example` to `backend/.env` if the file is absent. Set `GROQ_API_KEY` there and optionally set `GROQ_MODEL`. The default is `openai/gpt-oss-120b`. The backend reads the file on each turn. Keep it private. Forms work without a Groq account.
 
 Conversation history and drafts stay in local SQLite. Common recall questions use local confirmed knowledge. Exact matches and supported rules work locally. For provider turns, Groq receives the language name, scripts, message, up to ten recent messages, the active topic and clarification, up to four draft summaries, five recent predictions and a bounded selection of confirmed entries. Use the form for material you want to keep entirely local. Only share material you have permission to process.
 

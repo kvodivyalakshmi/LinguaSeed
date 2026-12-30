@@ -10,7 +10,7 @@ const files = [
 test('Stage 03B.1 short answers, multiple cards and recall with fictional data', async ({ page, request }, testInfo) => {
   const { capture, publish } = createGallery('stage-03b1', testInfo)
   const response = await request.post(isolatedApiOrigin + '/api/languages', {
-    data: { name: 'Fictional Meadow', scripts: ['Latin'], description: 'Synthetic teaching example' },
+    data: { name: 'Fictional Meadow Lessons', scripts: ['Latin'], description: 'Synthetic teaching example' },
   })
   expect(response.status()).toBe(201)
   const language = await response.json()

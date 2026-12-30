@@ -53,7 +53,8 @@ export async function send(path: string, options?: RequestInit): Promise<Respons
     }
     if (Array.isArray(detail)) {
       const messages = detail.map((issue) => {
-        const field = issue.loc?.[1]?.replaceAll('_', ' ')
+        const location = issue.loc?.[1]
+        const field = typeof location === 'string' ? location.replaceAll('_', ' ') : ''
         return field ? `${field}: ${issue.msg}` : issue.msg
       })
       throw new Error(messages.join(' ') || 'Check the registration fields and try again.')

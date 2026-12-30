@@ -18,7 +18,10 @@
 | Future translation and evaluation | Extend the conversational prototype into a translation workspace and evaluate predictions with speaker-reviewed cases | Future |
 | 05 MCP integration | Independent read-only stdio server, six pack tools, demonstration client and fictional tests | [Complete](../evidence/stage-05-mcp-integration.md) |
 | 05A Live Codex MCP integration | Local registration, discovery and AI-driven calls | [Complete](../evidence/stage-05a-codex-mcp.md) |
-| 06 Deployment, evidence consolidation and competition submission | Verify safe deployment or runnable release, repository, evidence, and submission | Future |
+| 06 Comprehensive evaluation and code review | Fictional round trip, held-out cases, regression checks, dependency review and local readiness | [Complete](../evidence/stage-06-evaluation-review.md) |
+| 06A Release readiness | Local source snapshot, privacy review, dependency remediation and regression checks | [Review complete](../evidence/stage-06a-release-readiness.md) |
+| Competition release | Resolve remaining advisories, redact public evidence, verify a clean distribution and prepare submission | Pending |
+| 08A Render public demonstration | Review visitor isolation, resets, provider limits and hosting compatibility | [Planning only](stage-08a-hosting.md) |
 
 ## Future community and advanced capabilities
 

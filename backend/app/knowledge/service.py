@@ -147,6 +147,7 @@ class KnowledgeService:
             raise InvalidContribution("Use each grammatical attribute only once.")
 
         variants = []
+        identities = set()
         for variant in data.variants:
             variant_script = scripts.get(normalize(variant.script)) if variant.script else script
             if variant_script is None:
@@ -155,6 +156,10 @@ class KnowledgeService:
                 raise InvalidContribution("Choose a different writing script for a transliteration.")
             if variant.kind == FormKind.SPELLING and variant_script != script:
                 raise InvalidContribution("An alternative spelling uses the same writing script.")
+            identity = (variant.kind, variant_script, normalize(variant.text), normalize(variant.meaning))
+            if identity in identities:
+                raise InvalidContribution("Enter distinct alternative forms.")
+            identities.add(identity)
             variants.append(variant.model_copy(update={"script": variant_script}))
 
         examples = []

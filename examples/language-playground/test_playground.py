@@ -88,6 +88,14 @@ class PlaygroundTests(unittest.TestCase):
             provider.assert_not_called()
             network.assert_not_called()
 
+    def test_local_rule_does_not_mix_gloss_languages(self):
+        for kind in ("grammar", "vocabulary"):
+            pack = load(SAMPLE)
+            getattr(pack, kind)[-1]["meaning_language"] = "Fictional Other"
+            result = answer(Session(pack), "Generate a new sentence with sela")
+            self.assertEqual(result.origin, "")
+            self.assertFalse(result.sources)
+
     def test_local_rule_and_insufficient(self):
         result = self.reply(self.session, "Generate a new sentence using sky")
         self.assertIn("Rule-based prediction", result)

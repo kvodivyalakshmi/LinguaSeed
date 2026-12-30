@@ -78,6 +78,38 @@ def test_export_roundtrip(client, registry):
     assert client.post(path + "/pack", json=OPTIONS).status_code == 409
 
 
+def test_duplicate_variants_cannot_block_export(client, registry):
+    path = registry[0]
+    word = {**WORD, "variants": [{"kind": "spelling", "text": "vaari"}]}
+    saved = teach(client, path, "vocabulary", word)
+    duplicate = {**word, "variants": [*word["variants"], {"kind": "spelling", "text": " VAARI ", "script": "latin"}]}
+    endpoint = path + "/knowledge/vocabulary"
+    assert client.post(endpoint, json={**duplicate, "text": "another"}).status_code == 422
+    assert client.post(endpoint + "/" + saved["id"] + "/revisions",
+                       json={**duplicate, "expected_revision": 1}).status_code == 422
+    assert load(client.post(path + "/pack", json=OPTIONS).content).manifest["counts"]["alternative_forms"] == 1
+
+
+def test_busy_pack_write_is_retryable(client, registry, monkeypatch):
+    import sqlite3
+    from sqlalchemy.exc import OperationalError
+    from sqlalchemy.orm import Session
+
+    original = Session.execute
+
+    def busy(self, statement, *args, **kwargs):
+        if str(statement) == "BEGIN IMMEDIATE":
+            error = sqlite3.OperationalError("synthetic private diagnostic")
+            error.sqlite_errorcode = sqlite3.SQLITE_BUSY
+            raise OperationalError(None, None, error)
+        return original(self, statement, *args, **kwargs)
+
+    monkeypatch.setattr(Session, "execute", busy)
+    response = client.post(registry[0] + "/pack", json=OPTIONS)
+    assert response.status_code == 503 and response.headers["Retry-After"] == "2"
+    assert "diagnostic" not in response.text
+
+
 def test_empty_registry_pending_then_trust(client):
     data = SAMPLE.read_bytes()
     preview = upload(client, data).json()
