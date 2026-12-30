@@ -20,6 +20,7 @@
 | 05A Live Codex MCP integration | Local registration, discovery and AI-driven calls | [Complete](../evidence/stage-05a-codex-mcp.md) |
 | 06 Comprehensive evaluation and code review | Fictional round trip, held-out cases, regression checks, dependency review and local readiness | [Complete](../evidence/stage-06-evaluation-review.md) |
 | 06A Release readiness | Local source snapshot, privacy review, dependency remediation and regression checks | [Review complete](../evidence/stage-06a-release-readiness.md) |
+| 06B Native-speaker evaluation | Offline MCP retrieval, one unseen prediction and a single contributor’s review | [Complete · 18/18 rated Correct](../evidence/stage-06b-native-evaluation.md) |
 | Competition release | Resolve remaining advisories, redact public evidence, verify a clean distribution and prepare submission | Pending |
 | 08A Render public demonstration | Review visitor isolation, resets, provider limits and hosting compatibility | [Planning only](stage-08a-hosting.md) |
 

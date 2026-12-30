@@ -6,6 +6,8 @@ LinguaSeed AI is a personal, human-teachable language extension platform for und
 
 Review and save a word, sentence, or rule to make it immediately ready for personal use. Older unconfirmed entries can be confirmed explicitly. Browse your knowledge, correct entries, and inspect earlier revisions.
 
+**Stage 06B is complete.** The native Sourashtra speaker who contributed the lessons rated all 18 offline responses Correct. The review included one unseen prediction. The [evaluation report](docs/evaluation-report.md) and [evidence record](evidence/stage-06b-native-evaluation.md) describe the results and limits.
+
 **Stage 06A** verified the local release on Python 3.13.17 and Node 24.15.0. Keep the existing Git history private. Review the [release record](evidence/stage-06a-release-readiness.md) and [public hosting requirements](docs/stage-08a-hosting.md) before distribution.
 
 **Stage 06** verified the local workflow with 43 fictional cases. Run the evaluation from the repository root after installing the three Python environments. It creates disposable databases and uses a fictional ZIP with offline consumers. See the [evaluation report](docs/evaluation-report.md), [code review](docs/code-review.md) and [competition checklist](evidence/stage-06-evaluation-review.md#competition-lifecycle). Resolve the remaining dependency and evidence issues before publishing.

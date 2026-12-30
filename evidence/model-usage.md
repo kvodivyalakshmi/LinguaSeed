@@ -26,5 +26,6 @@
 | 05A | Live AI-driven MCP invocation | Codex CLI 0.178.0 and Python MCP SDK | Six completed tool calls in a signed-in Codex session. Exact model and reasoning settings unverified. |
 | 06 | Engineering review, evaluation, regression fixes and documentation | Codex, Python, npm, Playwright and Edge | Exact Codex model and reasoning settings unverified. Local retrieval and rule construction, simulated provider failures and mocked outputs. Zero live Groq calls. |
 | 06A | Release review, dependency checks and evidence cleanup | Codex, Python, npm, Edge and Playwright | Exact Codex settings unverified. Fictional fixtures and mocked providers. No live Groq calls. Original model evidence retained with privacy masks. |
+| 06B | Native-speaker worksheet, scoring and closure | Codex, local MCP SDK, Python and Edge | Codex settings unverified. Offline retrieval and rule construction with no external inference or training. The contributing native speaker rated all 18 cases. |
 
 The captures verify the displayed Codex settings. Per-turn attribution would require session logs. Stages 01 and 02 did not use an application LLM provider.

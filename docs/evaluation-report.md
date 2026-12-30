@@ -1,4 +1,31 @@
-# Stage 06 evaluation
+# LinguaSeed evaluation report
+
+## Stage 06B · Offline Sourashtra review
+
+**The native speaker rated all 18 responses Correct.** The project owner contributed the lessons and reviewed the answers. The evaluation used the local version 1.0.0 pack, MCP over stdio and the backend grammar constructor. No external model ran.
+
+**Review coverage** · Each square represents one reviewed case.
+
+| Response type | Cases |
+| --- | --- |
+| Stored knowledge | ■■■■■■■■■■■■■■ 14 |
+| Rule-based prediction | ■ 1 |
+| Missing knowledge | ■■■ 3 |
+
+| Native-speaker metric | Correct / scored | Partially correct | Incorrect | Cannot evaluate | Unreviewed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Vocabulary retrieval, both directions | 8/8 | 0 | 0 | 0 | 0 |
+| Sentence retrieval | 4/4 | 0 | 0 | 0 | 0 |
+| Grammar prediction acceptance | 1/1 | 0 | 0 | 0 | 0 |
+| Grammar explanations | 2/2 | 0 | 0 | 0 | 0 |
+| Missing-knowledge rejection | 3/3 | 0 | 0 | 0 | 0 |
+| **Overall acceptance** | **18/18** | **0** | **0** | **0** | **0** |
+
+MCP retrieved saved vocabulary, sentences and grammar with their source references. The rule engine used a stored pattern and bilingual example to construct a new sentence. Four of five candidate combinations already appeared in the pack. The remaining prediction was absent in both translation directions and received a Correct rating. The three missing-knowledge ratings reflect appropriate refusals to translate.
+
+The sample covers a limited vocabulary and one grammar rule. Both explanation questions use that rule. The contributor and reviewer were the same person, so the ratings reflect one speaker’s judgment. One genuinely unseen prediction provides limited evidence about construction. These results do not establish general translation accuracy or the effectiveness of model training. [Stage 06B method and verification](../evidence/stage-06b-native-evaluation.md)
+
+## Stage 06 · Fictional software evaluation
 
 **Ready for a local fictional demonstration. Public distribution remains conditional.** The tested workflow preserved its data across a fresh import and three independent consumers. Outstanding dependency advisories, public evidence redaction and access controls for shared hosting are covered in the [engineering review](code-review.md).
 
@@ -60,7 +87,7 @@ The standalone reader is a spelling lookup and example search, so it was checked
 - **Deterministic** — the table above uses local retrieval and rule substitution. Three backend abstentions simulate an unavailable provider. No generation request reached Groq.
 - **Mocked** — the [backend regression](../backend/tests/test_active_learning.py) supplies five proposals. One distinct supported proposal and one saved example appear. A duplicate, unsupported text, invalid reference and unsupported gloss are excluded. The [playground regression](../examples/language-playground/test_playground.py) tests a cited prediction, a contextual explanation, an unattested target and a missing reference. The browser fixtures also simulate provider responses and rate limits.
 - **Live AI** — zero Stage 06 calls. [Stage 05A](../evidence/stage-05a-codex-mcp.md) documents earlier manual MCP verification separately.
-- **Human evaluation** — zero independently graded translations. The expected fictional strings are authored test oracles. A speaker-reviewed dataset, multiple valid answers, ambiguity and naturalness ratings remain future work.
+- **Human evaluation** — Stage 06 used authored fictional references. The later Stage 06B review covers one native speaker’s judgments. Independent review and broader coverage remain future work.
 
 ## Regression and dependency checks
 
