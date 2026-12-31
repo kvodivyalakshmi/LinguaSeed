@@ -1,5 +1,7 @@
 # LinguaSeed AI
 
+[![LinguaSeed CI](https://github.com/kvodivyalakshmi/LinguaSeed/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kvodivyalakshmi/LinguaSeed/actions/workflows/ci.yml)
+
 **Every language deserves a place in AI.**
 
 LinguaSeed AI is a personal, human-teachable language extension platform for underrepresented languages. A native speaker can teach vocabulary, sentences, and grammar through structured forms, confirm the material, and correct it over time. Speakers can also teach through conversation with a Groq-powered learner. Sourashtra is the first proof of concept, and additional languages are configured at runtime.
@@ -98,6 +100,8 @@ Adding a backend key enables external processing for eligible chat turns. For ch
 Conversation history and drafts stay in local SQLite. Common recall questions use local confirmed knowledge. Exact matches and supported rules work locally. For provider turns, Groq receives the language name, scripts, message, up to ten recent messages, the active topic and clarification, up to four draft summaries, five recent predictions and a bounded selection of confirmed entries. Use the form for material you want to keep entirely local. Only share material you have permission to process.
 
 ## Verification
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) checks pushes and pull requests targeting `main` and supports manual runs. It uses fictional data, disposable SQLite and Chromium on Ubuntu. See the [automation record](evidence/stage-07-automation.md) for the first remote run, job summaries and troubleshooting. The [dependency review](docs/code-review.md#stage-06a-disposition) tracks outstanding advisories separately from CI.
 
 From `backend/`, run `& .\.venv\Scripts\python.exe -m pytest -q`. From `frontend/`, run `npm.cmd run typecheck`, `npm.cmd run build`, and `npm.cmd test`. Run `npm.cmd run test:e2e` from `frontend/` for Edge browser tests. The runner starts isolated servers on ports 5193 and 8093 using a disposable SQLite database. The permanent development servers can continue running. Run `npm.cmd run evidence:capture` to capture the competition gallery. See the [evidence capture instructions](evidence/README.md#automated-evidence-capture).
 
