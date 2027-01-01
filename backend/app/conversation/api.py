@@ -1,7 +1,5 @@
 import logging
 from datetime import UTC, datetime
-from functools import partial
-from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException, Request
@@ -132,7 +130,7 @@ def message(workspace: Workspace, conversation_id: UUID, data: Turn, request: Re
             visitor = request.state.visitor
             if row.version >= 50:
                 raise ProviderError(409, "Start a new conversation to continue.")
-            provider = SimpleNamespace(extract=partial(provider.extract, visitor=visitor, consent=data.groq_consent))
+            provider = provider.for_visitor(visitor, data.groq_consent)
         teach(language, state, data.text, entries, provider)
     except ProviderError as error:
         logger.warning("conversation provider status=%d", error.status)

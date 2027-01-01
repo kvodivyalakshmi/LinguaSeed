@@ -1,0 +1,52 @@
+.storage-info { position: relative; flex-shrink: 0; }
+.storage-info summary {
+  display: grid;
+  place-items: center;
+  color: #246859;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.storage-info summary:hover, .storage-info[open] summary { background: #e3ebdd; }
+.storage-info p {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  width: min(18rem, calc(100vw - 3rem));
+  padding: .9rem;
+  font-size: .9rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  box-shadow: 0 .5rem 1.5rem #16372b1a;
+}
+.tool-card:hover { border-color: #246859; background: #f2f6ed; }
+.tools h1 { font-size: clamp(2.1rem, 5vw, 3.7rem); }
+.tools .panel h2 { font-size: clamp(1.4rem, 3vw, 1.85rem); }
+.tools .panel { overflow-wrap: anywhere; }
+.play-layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); align-items: start; }
+.suggestion { display: block; text-align: left; width: 100%; padding: .65rem; border-radius: .6rem; color: #246859; }
+.suggestion:hover { background: #e3ebdd; }
+.play-chat { display: grid; gap: 1rem; }
+.play-log { height: clamp(18rem, 47vh, 34rem); overflow-y: auto; padding-right: .5rem; }
+.play-welcome { display: grid; place-items: center; align-content: center; height: 100%; text-align: center; gap: .6rem; }
+.play-welcome svg { color: #246859; }
+.play-question { margin: 1rem 0 1rem auto; width: fit-content; max-width: 85%; background: #e3ebdd; padding: .8rem 1rem; border-radius: 1rem; white-space: pre-wrap; }
+.play-answer, .rule-example { background: #f4f5ee; padding: 1rem; border-radius: .8rem; margin-bottom: .75rem; }
+.play-answer summary { cursor: pointer; color: #246859; font-weight: 650; }
+.play-answer .insufficient { background: #f6ebcd; color: #624b16; }
+.dataset-scroll { overflow: auto; max-height: 26rem; border: 1px solid var(--line); border-radius: .6rem; }
+.dataset-scroll table { width: 100%; font-size: .92rem; text-align: left; }
+.dataset-scroll td, .dataset-scroll th { padding: .7rem; vertical-align: top; min-width: 7rem; max-width: 18rem; border-bottom: 1px solid var(--line); }
+.dataset-scroll th { position: sticky; top: 0; background: #e3ebdd; }
+@media (max-width: 760px) {
+  .storage-info p { position: fixed; inset: auto 1rem; width: auto; }
+  .play-log { height: 18rem; }
+  .play-layout { grid-template-columns: minmax(0, 1fr); }
+  .play-layout aside { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+  .play-layout aside h2, .play-layout aside h3 { margin: 0; }
+  .play-layout aside h3 { width: 100%; }
+  .play-layout .suggestion { width: auto; background: #edf1e7; padding: .45rem .65rem; }
+  .play-chat > div:first-child { flex-wrap: wrap; }
+}

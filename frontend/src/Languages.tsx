@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { Language, registry } from './api'
 import { ExportPack, ImportPack } from './packs/PackDialogs'
+import { StorageInfo } from './tools/StorageInfo'
 
 export function useRegistryResource<T>(key: string, load: (key: string) => Promise<T>) {
   const [result, setResult] = useState<{ key: string; data?: T; error?: string }>()
@@ -63,7 +64,7 @@ export function LanguageDashboard() {
 
   return <section className="shell page">
     <div className="page-heading">
-      <div><h1>Language registry</h1>
+      <div><div className="flex items-center gap-2"><h1>Language registry</h1><StorageInfo /></div>
         {params.get('intent') === 'teach' && <p>Choose or register a language to start teaching.</p>}
         {data && <p>{data.length} registered {data.length === 1 ? 'language' : 'languages'}</p>}
       </div>
@@ -102,9 +103,9 @@ const features = [
   ['Sentences', FileText, 'knowledge/sentences'],
   ['Grammar Rules', Braces, 'knowledge/grammar'],
   ['Teach through Conversation', MessageCircle, 'conversation'],
-  ['Translation Playground', Translation, null],
-  ['Import Dataset', FileText, null],
-  ['AI Grammar Discovery', Sprout, null],
+  ['Translation Playground', Translation, 'playground'],
+  ['Import Dataset', FileText, 'datasets'],
+  ['AI Grammar Discovery', Sprout, 'discovery'],
 ] as const
 
 export function LanguageDetails() {
@@ -120,7 +121,7 @@ export function LanguageDetails() {
       <div className="panel details">
         <div className="page-heading">
           <div><Globe2 className="feature-icon" aria-hidden="true" /><h1>{data.name}</h1></div>
-          <ExportPack language={data} />
+          <div className="flex items-center gap-2"><ExportPack language={data} /><StorageInfo /></div>
         </div>
         {data.native_name && <p className="native-name">{data.native_name}</p>}
         {data.description && <p className="description">{data.description}</p>}
@@ -136,7 +137,10 @@ export function LanguageDetails() {
       </div>
       <h2 className="mt-10 mb-4">Teaching and learning</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map(([title, Icon, route]) =>
-        <article className="panel future" key={title}><Icon aria-hidden="true" size={21} /><h3>{title}</h3>{route ? <Link className="inline-link" to={`/languages/${id}/${route}`} aria-label={title}>Open <ArrowRight size={16} /></Link> : <span>Coming Soon</span>}</article>
+        <Link className="panel future tool-card" key={title} to={`/languages/${id}/${route}`} aria-label={title}>
+          <Icon aria-hidden="true" size={21} /><h3>{title}</h3>
+          <span className="inline-link">Open <ArrowRight size={16} /></span>
+        </Link>
       )}</div>
     </>}
   </section>

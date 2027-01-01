@@ -30,5 +30,6 @@
 | 07 | CI implementation and local verification | Codex, actionlint, Python, npm and Playwright | Exact Codex settings unverified. Fictional fixtures, mocked providers and deterministic evaluation. No live Groq calls. |
 | 08A | Public demo, static build, regression tests and evidence | Codex, Node.js, npm and Playwright | Exact model and reasoning settings unverified. No live AI or MCP calls in the demo. |
 | 08A.1 | Full application hosting and security checks | Codex, Python, npm, pip-audit and Playwright | Exact Codex settings unverified. Groq SDK mocked for automated tests. No live inference. Default hosted model configuration is openai/gpt-oss-120b. |
+| 08A.2 | Integrated language tools, review, tests and screenshots | Codex, Python, npm, pip-audit, Vitest and Playwright | Exact Codex settings unverified. The AI prediction screenshot used the fictional test provider. No live inference. |
 
 The captures verify the displayed Codex settings. Per-turn attribution would require session logs. Stages 01 and 02 did not use an application LLM provider.

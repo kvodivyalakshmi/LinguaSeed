@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, MessagesSquare, Network } from 'lucide-react'
+import { ArrowRight, BookOpen, MessagesSquare, Network, Languages, Sprout, Download } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 export function Brand() {
@@ -10,9 +10,11 @@ export function Brand() {
 }
 
 const concepts = [
-  { title: 'Teach', icon: MessagesSquare, copy: 'Share your language knowledge naturally through conversations and guided forms.' },
-  { title: 'Learn', icon: BookOpen, copy: 'Build a language knowledge base with examples and rules validated by people who speak it.' },
-  { title: 'Connect', icon: Network, copy: 'Make language knowledge available to AI applications through APIs and MCP.' },
+  { title: 'Teach', icon: MessagesSquare, copy: 'Share words and sentences in conversation with AI, use a form or import a dataset. Speakers review each lesson.' },
+  { title: 'Discover', icon: Sprout, copy: 'Compare confirmed sentences to spot recurring grammar patterns. Edit and confirm the rules that fit.' },
+  { title: 'Translate', icon: Languages, copy: 'Ask the playground for a translation, an explanation or a new sentence. Check the sources behind each answer.' },
+  { title: 'Export', icon: Download, copy: 'Keep your confirmed knowledge in a portable language pack.', guide: 'docs/language-pack-specification.md' },
+  { title: 'Connect', icon: Network, copy: 'Use a language pack in another application through the Model Context Protocol (MCP).', guide: 'integrations/mcp-server' },
 ]
 
 export const repository = 'https://github.com/kvodivyalakshmi/LinguaSeed'
@@ -24,7 +26,7 @@ export function Home({ demo = false }: { demo?: boolean }) {
         <h1>Every language deserves a place <em>in AI.</em></h1>
         <p>{demo
           ? 'Speakers teach words, sentences and grammar. They check each lesson before other apps can use it. Try it with an invented language in your browser.'
-          : 'LinguaSeed AI helps native speakers teach AI their languages, starting with a registry built for every language and writing system.'}</p>
+          : 'Native speakers teach AI their languages and decide what to keep. Build a collection of trusted lessons, explore translations and share a language pack with other apps.'}</p>
         {demo ? <div className="flex flex-wrap gap-3">
           <Link to="/languages/new" className="button primary">Try Interactive Demo <ArrowRight size={18} /></Link>
           <Link to="/languages/meadow" className="button secondary">Explore Sample Language</Link>
@@ -47,11 +49,11 @@ export function Home({ demo = false }: { demo?: boolean }) {
           <Link className="panel" to="/integrate"><Network className="feature-icon" /><h3>Integrate</h3><p>See how an assistant looks up a word using MCP.</p></Link>
         </div>
       </> : <>
-      <h2>How LinguaSeed works</h2>
-      <p className="muted">Teach through conversation or use a guided form to add words, sentences and grammar rules.</p>
-      <div className="grid gap-4 md:grid-cols-3 mt-8">
-        {concepts.map(({ title, icon: Icon, copy }) => <article className="panel" key={title}>
+      <h2>Teach → Discover → Translate → Export → Connect</h2>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 mt-8">
+        {concepts.map(({ title, icon: Icon, copy, guide }) => <article className="panel" key={title}>
           <Icon className="feature-icon" aria-hidden="true" /><h3>{title}</h3><p>{copy}</p>
+          {guide && <a className="inline-link mt-3" href={repository + '/tree/main/' + guide}>{title === 'Export' ? 'Pack format' : 'MCP setup'} <ArrowRight size={16} /></a>}
         </article>)}
       </div>
       </>}

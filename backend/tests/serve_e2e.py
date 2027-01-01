@@ -24,12 +24,18 @@ if __name__ == "__main__":
         if options.frontend_origin:
             os.environ["LINGUASEED_CORS_ORIGINS"] = options.frontend_origin
         command.upgrade(Config(str(BACKEND / "alembic.ini")), "head")
-        from app.conversation.provider import Extraction, TurnResult
+        from app.conversation.provider import Extraction, Proposal, TurnResult
         from app.main import create_app
 
         class FictionalProvider:
             def extract(self, context):
                 message = context["message"]
+                if context.get("task") and message == "Create a new sentence":
+                    known = {entry["text"]: index for index, entry in enumerate(context["known"])}
+                    return TurnResult(intent="generation", predictions=[
+                        Proposal(text="ra veko di", meaning="I see the river",
+                                 references=[known["ra nóru di"], known["veko"]])
+                    ])
                 if message in ("Create 5 new sentences from my lessons.", "Create a new sentence"):
                     return TurnResult(intent="generation", count=5 if "5" in message else 1)
                 if message == "Can you frame a sentence with noru?":

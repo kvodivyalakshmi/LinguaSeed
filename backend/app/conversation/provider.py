@@ -8,6 +8,8 @@ from collections import deque
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from threading import Lock
+from functools import partial
+from types import SimpleNamespace
 from pathlib import Path
 from typing import Literal, Protocol
 
@@ -248,6 +250,9 @@ class GroqProvider:
             self.session_limit = setting("LINGUASEED_AI_SESSION_LIMIT", 12, 60)
             self.global_limit = setting("LINGUASEED_AI_HOURLY_LIMIT", 60, 300)
             self.calls = deque()
+
+    def for_visitor(self, visitor, consent):
+        return SimpleNamespace(extract=partial(self.extract, visitor=visitor, consent=consent))
 
     def extract(self, context: dict, *, visitor=None, consent=False) -> TurnResult:
         if self.hosted and (not consent or visitor is None):

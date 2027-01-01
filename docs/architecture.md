@@ -25,6 +25,14 @@ Keep speaker-reviewed evaluation cases separate from retrieval content. Record e
 
 Start with local SQLite. A Google Cloud SQLite pilot can use a single Compute Engine instance with durable storage and verified backups. Move to a managed relational database before scaling the API horizontally. Keep frontend hosting and provider credentials independent of the database choice.
 
+## Stage 08A.2 integrated tools
+
+Three routes under `/api/languages/{language_id}` resolve the same visitor-scoped workspace as teaching. The playground reads only current confirmed revisions. It reuses recall, sentence construction, reference validation and the Groq gate. The browser holds the conversation and sends up to four recent questions and ten generated forms for follow-ups. The server rechecks its own evidence on every turn. No playground turn creates a lesson. The independent Gradio reader remains separate.
+
+Dataset preview validates a bounded raw CSV or XLSX before mapping columns. The review digest covers the language, file, mapping and row decisions. Import repeats the checks under a SQLite write lock, then saves only explicitly confirmed new rows in one transaction. Each contribution records its dataset format, row and batch. Existing ZIP export reads confirmed lessons through the same knowledge service.
+
+Grammar discovery groups pairs with a single changing word on each side. It uses the script, context, dialect, formality and attributes to separate examples. A confirmed vocabulary category supports a typed slot. Otherwise the suggestion uses `[term]`. The server recalculates evidence before saving a speaker-reviewed rule. Rejection only dismisses the suggestion in the current page.
+
 ## Stage 08A.1 full hosted application
 
 The Docker build compiles the regular React entry in hosted mode. FastAPI serves the build and the REST routes on one origin. The server uses a single worker and a temporary directory. Alembic migrates an empty template before the health route becomes available. A browser opening the app receives an opaque cookie and a separate SQLite copy. Request-scoped engines isolate every registry, lesson, revision, conversation and pack operation. The hosted application ignores the local database path.

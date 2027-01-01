@@ -8,7 +8,7 @@ LinguaSeed AI is a personal, human-teachable language extension platform for und
 
 Review and save a word, sentence, or rule to make it immediately ready for personal use. Older unconfirmed entries can be confirmed explicitly. Browse your knowledge, correct entries, and inspect earlier revisions.
 
-**Stage 08A.1** prepares the full application as a single Docker web service. Visitors get temporary, isolated workspaces and can opt into real Groq conversations. The hosted frontend and API passed local tests. Docker, Render and live provider verification remain pending. See the [full deployment guide](docs/render-full-deployment.md) and [evidence](evidence/stage-08a1-full-deployment.md).
+**Stage 08A.2** adds a translation playground, CSV and XLSX import, and grammar discovery to each language dashboard. These changes await redeployment. The project owner reports that the [Stage 08A.1 application](https://linguaseed-ai.onrender.com/) is live. See the [redeployment guide](docs/render-full-deployment.md) and [Stage 08A.2 evidence](evidence/stage-08a2-complete-product.md).
 
 **Stage 08A** provides an optional [static fallback](docs/render-deployment.md) with Fictional Meadow, a scripted conversation and simulated MCP examples. Refresh or reset clears its browser memory. See the [static demo evidence](evidence/stage-08a-public-demo.md).
 
@@ -38,6 +38,14 @@ backend\.venv\Scripts\python.exe -X utf8 evaluation\run.py
 | evaluation/ | Fictional lessons, held-out cases and offline round-trip runner |
 
 Use the local single-speaker setup on loopback. For a fresh demo, leave provider credentials unset, start the backend and frontend below, then import the fictional sample from the registry. Review and explicitly trust the sample to enable retrieval. Search for “tree” or inspect the saved sentence. The independent reader and MCP demo also work without a key. The API has no authentication. The backend can send conversational context to Groq when configured. The independent playground starts offline, and an MCP client can pass returned lessons to its model.
+
+## Teach, discover and translate
+
+Open a language to teach through conversation or forms. **Import Dataset** accepts a UTF-8 CSV or a single-sheet XLSX. Download the fictional template, map the four required fields and optional notes, then review the rows. Confirm new lessons explicitly. Duplicates and invalid rows are skipped.
+
+**AI Grammar Discovery** compares confirmed sentence pairs to find a variable word in a recurring frame. Check the supporting pairs, edit or reject the suggestion, and confirm only rules that match your usage. **Translation Playground** looks up words, alternative spellings and exact sentences, explains rules and offers labeled predictions. Expand the supporting references to inspect the lesson revisions. Groq is optional and requires consent. Clear the conversation to discard its in-memory context.
+
+On the hosted site, the information icon near the registry and export button explains temporary storage. Export confirmed lessons before leaving.
 
 ## Portable language packs
 

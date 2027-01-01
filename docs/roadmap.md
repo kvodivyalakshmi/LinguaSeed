@@ -24,7 +24,8 @@
 | 07 Continuous integration | GitHub Actions, isolated Linux checks, Chromium and fictional evaluation | [Complete · hosted pass reported by owner](../evidence/stage-07-automation.md) |
 | Competition release | Resolve remaining advisories, redact public evidence, verify a clean distribution and prepare submission | Pending |
 | 08A Static fallback | Browser-only teaching, guided conversation and sample ZIP | [Optional fallback](render-deployment.md) |
-| 08A.1 Full hosted application | Docker, same-origin React and FastAPI, temporary visitor databases and consented Groq | [Local checks complete, deployment pending](render-full-deployment.md) |
+| 08A.1 Full hosted application | Docker, same-origin React and FastAPI, temporary visitor databases and consented Groq | [Deployment reported by owner](render-full-deployment.md) |
+| 08A.2 Integrated tools | Translation playground, dataset import, grammar discovery and storage information | [Local verification complete, redeployment pending](../evidence/stage-08a2-complete-product.md) |
 
 ## Future community and advanced capabilities
 

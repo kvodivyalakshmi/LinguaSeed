@@ -233,10 +233,15 @@ class HostedBoundary:
 
     async def process_body(self, request, send):
         # Bound chunked requests too. Replay the validated body to FastAPI.
-        upload = request.scope["path"].startswith("/api/language-packs/")
+        path = request.scope["path"]
+        dataset = path.endswith(("/datasets/preview", "/datasets/import"))
+        upload = path.startswith("/api/language-packs/") or dataset
         limit = ZIP_LIMIT if upload else JSON_LIMIT
         media = request.headers.get("content-type", "").split(";")[0]
-        if media != ("application/zip" if upload else "application/json"):
+        expected = "application/zip" if upload else "application/json"
+        if dataset:
+            expected = "application/octet-stream"
+        if media != expected:
             await reject(415, "Unsupported request format.")(request.scope, request.receive, send)
             return None
         body = bytearray()

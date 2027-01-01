@@ -3,11 +3,11 @@ import { backendPort, frontendPort, isolatedApiOrigin, isolatedFrontendOrigin } 
 
 const windows = process.platform === 'win32'
 const npm = windows ? 'npm.cmd' : 'npm'
-const python = windows ? '.venv\\Scripts\\python.exe' : './.venv/bin/python'
+const python = process.env.LINGUASEED_BROWSER_PYTHON ?? (windows ? '.venv\\Scripts\\python.exe' : './.venv/bin/python')
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: '*.spec.ts',
+  testMatch: 'workflow.spec.ts',
   workers: 1,
   use: {
     ...(windows ? devices['Desktop Edge'] : devices['Desktop Chrome']),

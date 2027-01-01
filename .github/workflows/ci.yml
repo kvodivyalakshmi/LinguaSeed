@@ -69,6 +69,13 @@ jobs:
         working-directory: backend
         run: .venv/bin/python -m pytest -q --tb=short | tee "$RUNNER_TEMP/backend.txt"
 
+      - name: Audit application runtime dependencies
+        id: runtime_audit
+        run: |
+          python -m venv "$RUNNER_TEMP/audit"
+          "$RUNNER_TEMP/audit/bin/python" -m pip install pip-audit==2.10.1
+          "$RUNNER_TEMP/audit/bin/pip-audit" -r backend/requirements.txt
+
       - name: Migrate disposable SQLite and check schema
         id: schema
         working-directory: backend
@@ -101,7 +108,9 @@ jobs:
       - name: Install frontend dependencies
         id: npm
         working-directory: frontend
-        run: npm ci --no-audit --no-fund
+        run: |
+          npm ci --no-audit --no-fund
+          npm audit --omit=dev
 
       - name: Check TypeScript
         id: types
@@ -127,6 +136,11 @@ jobs:
         id: browser
         working-directory: frontend
         run: npm run test:e2e -- --reporter=list | tee "$RUNNER_TEMP/browser.txt"
+
+      - name: Product tools with a separate disposable registry
+        id: product
+        working-directory: frontend
+        run: npm run test:product -- --reporter=list | tee "$RUNNER_TEMP/product.txt"
 
       - name: Build static demo
         id: demo_build
@@ -173,6 +187,7 @@ jobs:
             echo '| --- | --- |'
             echo '| Python environments and pip check | ${{ steps.dependencies.outcome }} |'
             echo '| Backend pytest | ${{ steps.backend.outcome }} |'
+            echo '| Runtime dependency audits | ${{ steps.runtime_audit.outcome }} |'
             echo '| SQLite migration and schema | ${{ steps.schema.outcome }} |'
             echo '| Playground unittest | ${{ steps.playground.outcome }} |'
             echo '| MCP stdio unittest | ${{ steps.mcp.outcome }} |'
@@ -184,13 +199,14 @@ jobs:
             echo '| Production build | ${{ steps.build.outcome }} |'
             echo '| Chromium installation | ${{ steps.chromium.outcome }} |'
             echo '| Playwright | ${{ steps.browser.outcome }} |'
+            echo '| Product tools | ${{ steps.product.outcome }} |'
             echo '| Static demo build | ${{ steps.demo_build.outcome }} |'
             echo '| Static demo browser | ${{ steps.demo_browser.outcome }} |'
             echo '| Hosted browser | ${{ steps.hosted.outcome }} |'
             echo '| Docker build and smoke test | ${{ steps.docker.outcome }} |'
             echo
             echo '### Reported counts'
-            for suite in backend playground mcp vitest browser demo hosted evaluation; do
+            for suite in backend playground mcp vitest browser product demo hosted evaluation; do
               file="$RUNNER_TEMP/$suite.txt"
               if [[ -f "$file" ]]; then
                 echo

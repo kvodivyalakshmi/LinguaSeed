@@ -19,7 +19,7 @@
 .pack-fields { grid-template-columns: 1fr 2fr; }
 .pack-dialog .pack-check { display: flex; align-items: baseline; gap: .55rem; font-weight: 500; }
 .pack-dialog .pack-check input { accent-color: var(--color-teal); }
-.pack-dialog .pack-drop {
+.pack-dialog .pack-drop, .tools .pack-drop {
   display: grid;
   gap: .7rem;
   justify-items: center;

@@ -90,7 +90,7 @@ class KnowledgeService:
         self.repository = repository
 
     def create(self, language: Language, kind: Kind, data: KnowledgeInput, *,
-               pack: PackSource | None = None, trusted: bool = False) -> EntryRead:
+               pack: PackSource | None = None, trusted: bool = False, batch_id: str | None = None) -> EntryRead:
         data = self.validate(language, kind, data)
         now = datetime.now(UTC).isoformat()
         entry = KnowledgeEntry(
@@ -98,6 +98,8 @@ class KnowledgeService:
             current_revision=1, created_at=now, updated_at=now,
         )
         revision = self._revision(entry, data, now)
+        if batch_id:
+            revision.contribution.import_batch_ref = batch_id
         if pack:
             revision.contribution.source_type = "language_pack"
             revision.contribution.import_batch_ref = pack.pack_id

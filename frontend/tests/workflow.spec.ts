@@ -16,7 +16,10 @@ test('registers a language on desktop and verifies the mobile registry', async (
   await page.getByRole('button', { name: 'Register language' }).click()
   await expect(page.getByRole('status')).toContainText('registered successfully')
   await expect(page.getByRole('heading', { name: 'Browser Fixture Alpha' })).toBeVisible()
-  await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(3)
+  await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(0)
+  for (const name of ['Translation Playground', 'Import Dataset', 'AI Grammar Discovery']) {
+    await expect(page.getByRole('link', { name })).toBeVisible()
+  }
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Browser Fixture Alpha' })).toBeVisible()
   await page.setViewportSize({ width: 375, height: 812 })

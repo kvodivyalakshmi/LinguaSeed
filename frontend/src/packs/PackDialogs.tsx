@@ -103,7 +103,7 @@ export function ExportPack({ language }: { language: Language }) {
       {downloaded && <p className="success" role="status">Your language pack is ready. Check your downloads.</p>}
       {preview && <>
         <Totals counts={preview.counts} />
-        <p>Only current confirmed lessons are included. Chats, private notes and contributor references stay local.</p>
+        <p>Only current confirmed lessons are included. Chats, private notes and contributor references stay out of the ZIP.</p>
         {preview.counts.vocabulary + preview.counts.sentences + preview.counts.grammar === 0
           ? <p>Confirm at least one lesson to export a pack.</p>
           : <form onSubmit={(event) => { event.preventDefault(); void download(event.currentTarget) }}>

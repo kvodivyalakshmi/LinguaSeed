@@ -5,7 +5,7 @@ import { LanguageDashboard, LanguageDetails } from './Languages'
 import { RegisterLanguage } from './RegisterLanguage'
 import { Conversation } from './Conversation'
 import { KnowledgeWorkspace } from './knowledge/Workspace'
-import { hosted } from './api'
+import { Tools } from './tools/Tools'
 
 export function App() {
   const { pathname } = useLocation()
@@ -20,10 +20,7 @@ export function App() {
     <header className="topbar"><div className="shell header-inner">
       <Brand />
       <nav aria-label="Main navigation"><NavLink to="/" end>Home</NavLink><NavLink to="/languages">Languages</NavLink></nav>
-    </div>{hosted && <div className="bg-[#e3ebdd] py-3"><div className="shell">
-      <strong>Temporary workspace.</strong> Your session expires after one hour or when the service restarts.
-      Export your confirmed lessons before leaving. Use only material you have permission to share.
-    </div></div>}</header>
+    </div></header>
     <main id="main-content" ref={main} tabIndex={-1}>
       <Routes>
         <Route path="/" element={<Home />} />
@@ -31,6 +28,9 @@ export function App() {
         <Route path="/languages/new" element={<RegisterLanguage />} />
         <Route path="/languages/:id" element={<LanguageDetails />} />
         <Route path="/languages/:id/conversation" element={<Conversation />} />
+        <Route path="/languages/:id/playground" element={<Tools tool="playground" />} />
+        <Route path="/languages/:id/datasets" element={<Tools tool="datasets" />} />
+        <Route path="/languages/:id/discovery" element={<Tools tool="discovery" />} />
         <Route path="/languages/:id/teach" element={<KnowledgeWorkspace mode="choose" />} />
         <Route path="/languages/:id/teach/:kind" element={<KnowledgeWorkspace mode="teach" />} />
         <Route path="/languages/:id/knowledge/:kind" element={<KnowledgeWorkspace mode="browse" />} />

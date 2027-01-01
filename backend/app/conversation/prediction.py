@@ -228,7 +228,8 @@ def grounded(proposal: Proposal, known: list[EntryRead], request: Request) -> Pr
 
 
 def generate(request: Request, entries: list[EntryRead], known: list[EntryRead],
-             proposals: list[Proposal], previous: list[Prediction], question: str | None = None):
+             proposals: list[Proposal], previous: list[Prediction], question: str | None = None,
+             *, excluded: tuple[str, ...] = ()):
     limit = min(request.count, 20)
     exact = retrieved(entries, request)
     if request.meaning and exact:
@@ -238,6 +239,7 @@ def generate(request: Request, entries: list[EntryRead], known: list[EntryRead],
     meanings = {key(e.revision.meaning) for e in entries if e.kind == Kind.SENTENCES}
     if not request.meaning:
         seen.update(key(p.content.text) for p in previous)
+        seen.update(key(text) for text in excluded)
     candidates = [grounded(p, known, request) for p in proposals]
     candidates.extend(construct(entries, request))
 

@@ -17,6 +17,9 @@ from .knowledge.api import router as knowledge_router
 from .packs.api import router as pack_router
 from .config import allowed_origins, database_url
 from .database import build_engine
+from .datasets import router as dataset_router
+from .playground import router as playground_router
+from .discovery import router as discovery_router
 
 
 def create_app(*, hosted: bool | None = None, frontend: Path | None = None) -> FastAPI:
@@ -51,6 +54,9 @@ def create_app(*, hosted: bool | None = None, frontend: Path | None = None) -> F
     app.include_router(knowledge_router)
     app.include_router(conversation_router)
     app.include_router(pack_router)
+    app.include_router(dataset_router)
+    app.include_router(playground_router)
+    app.include_router(discovery_router)
     app.state.provider = GroqProvider(hosted=hosted)
     if hosted:
         install_frontend(app, frontend or Path(__file__).resolve().parents[2] / "frontend" / "dist")

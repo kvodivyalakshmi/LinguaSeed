@@ -40,7 +40,10 @@ test('registers multiple scripts and shows the persisted result', async () => {
   await user.click(screen.getByRole('button', { name: 'Register language' }))
   expect(await screen.findByRole('heading', { name: fixture.name })).toBeTruthy()
   expect(screen.getByRole('status').textContent).toMatch(/registered successfully/i)
-  expect(screen.getAllByText('Coming Soon')).toHaveLength(3)
+  expect(screen.queryByText('Coming Soon')).toBeNull()
+  for (const name of ['Translation Playground', 'Import Dataset', 'AI Grammar Discovery']) {
+    expect(screen.getByRole('link', { name })).toBeTruthy()
+  }
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ name: fixture.name, scripts: fixture.scripts })
 })
 

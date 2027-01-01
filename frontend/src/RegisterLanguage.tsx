@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Plus, X } from 'lucide-react'
 import { FormEvent, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { registry } from './api'
+import { StorageInfo } from './tools/StorageInfo'
 
 const commonScripts = ['Latin', 'Sourashtra', 'Tamil', 'Devanagari', 'Arabic', 'Cyrillic']
 const scriptKey = (script: string) => script.normalize('NFKC').toLowerCase()
@@ -83,7 +84,8 @@ export function RegisterLanguage() {
 
   return <section className="shell page form-page">
     <Link className="inline-link mb-6" to="/languages"><ArrowLeft size={16} /> Language registry</Link>
-    <h1>Add a language</h1><p className="muted mb-6">Add its name and writing scripts to the registry.</p>
+    <div className="flex gap-2 items-center"><h1>Add a language</h1><StorageInfo /></div>
+    <p className="muted mb-6">Add its name and writing scripts to the registry.</p>
     <form className="panel registration" onSubmit={submit}>
       <fieldset disabled={saving} className="grid gap-5">
         <div className="grid gap-5 sm:grid-cols-2">

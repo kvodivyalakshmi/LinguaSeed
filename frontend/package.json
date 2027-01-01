@@ -14,6 +14,7 @@
     "preview:demo": "vite preview --mode demo --strictPort",
     "test:demo": "playwright test --config=playwright.demo.config.ts",
     "test:hosted": "playwright test --config=playwright.hosted.config.ts",
+    "test:product": "playwright test --config=playwright.product.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
