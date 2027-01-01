@@ -159,16 +159,9 @@ jobs:
       - name: Build and smoke test Docker web service
         id: docker
         run: |
+          python -m unittest discover -s .github/scripts -p test_docker_smoke.py
           docker build --tag linguaseed-ci .
-          origin=http://127.0.0.1:5196
-          container=$(docker run -d --rm -p 127.0.0.1:5196:10000 -e LINGUASEED_ORIGIN="$origin" linguaseed-ci)
-          trap 'docker stop "$container" >/dev/null' EXIT
-          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused "$origin/api/health" | grep -q '"ok"'
-          test "$(docker exec "$container" id -u)" = 10001
-          docker exec "$container" python -c 'from pathlib import Path; assert not list(Path("/srv").rglob(".env*")); assert not list(Path("/srv").rglob("*.sqlite*")); assert [p.name for p in Path("/srv").rglob("*.zip")] == ["fictional-meadow.zip"]'
-          curl -fsS "$origin/languages/new" | grep -q 'id="root"'
-          curl -fsS "$origin/fictional-meadow.zip" | cmp - language-packs/fictional-meadow.zip
-          test "$(curl -s -o /dev/null -w '%{http_code}' "$origin/api/languages")" = 401
+          python .github/scripts/docker_smoke.py
 
       - name: Summarize checks
         if: always()

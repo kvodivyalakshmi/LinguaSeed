@@ -1,6 +1,115 @@
 # Stage 08A.1 · Full application deployment preparation
 
-**Status** · The hosted application passed local checks with fictional data. Docker build and startup, hosted CI, actual Render behavior and live Groq remain unverified. No deployment, commit, push or Render account change was performed.
+**Status** · The hosted application passed local checks with fictional data. The owner reported a successful Docker build followed by a failed readiness check. The corrected workflow awaits a hosted run. Render and live Groq remain unverified. No deployment, commit, push or Render account change was performed during the CI fix.
+
+## Docker CI follow-up
+
+The owner reported that the [first Docker job](https://github.com/kvodivyalakshmi/LinguaSeed/actions/runs/53164001135/job/164630759321) built `linguaseed-ci` and then failed with `curl: (56) Recv failure: Connection reset by peer` and step exit code 1. The job page was unavailable for independent review. The original probe used `--retry-connrefused`, which covers connection refusal. A reset during startup can fail that check immediately. The original `--rm` and stop trap left no container diagnostics. The actual reason for the reset is unknown.
+
+The Dockerfile uses UID 10001, a single Uvicorn worker and port 10000 by default. The loopback mapping and configured origin agree. The image copies the frontend, Alembic files and sample. Hosted startup creates a temporary directory and migrates a fresh SQLite template there. Normal startup requires readable assets and migrations, a writable temporary directory and valid hosted settings. Groq credentials are checked only on provider calls. No application, permission, migration or image changes were needed for the confirmed probe defect.
+
+The [workflow](../.github/workflows/ci.yml) now runs [offline regression tests](../.github/scripts/test_docker_smoke.py) and the [smoke helper](../.github/scripts/docker_smoke.py). The helper creates and starts a container with an explicitly empty key. It checks state before each probe and polls for at most 60 seconds. It retries refused and reset connections, timeouts and temporary HTTP failures. Readiness requires HTTP 200 and the exact JSON object `{"status":"ok"}`. An exited container fails immediately. On failure the helper reports status, exit code and OOM state, then reads the last 80 log lines and emits only fixed diagnostic labels before removal. It retains the UID, file inventory, SPA, ZIP and unauthenticated API assertions.
+
+| Follow-up check | Outcome |
+| --- | --- |
+| `python -m unittest discover -s .github/scripts -p test_docker_smoke.py -v` | Four passed. Covered retry, invalid health data, the 60-second deadline, early exit and sanitized diagnostics before removal. |
+| Loopback TCP reset with real curl and simulated running container state | Curl returned 56 on the first connection. The next request returned HTTP 200 with the expected JSON and the loop completed. |
+| `python -m uvicorn app.main:app --host 127.0.0.1 --port 5196 --no-access-log` with hosted mode, matching origin and empty key | Actual local server started and migrated successfully. The new probe verified HTTP 200 health, SPA navigation, identical sample ZIP and HTTP 401 without a session. |
+| `docker version` and authorized retry | Docker Desktop Linux engine pipe unavailable. Container startup and the corrected GitHub Actions job remain pending. |
+| `git diff --check` | Passed with a Windows line-ending notice. |
+
+Codex assisted the CI follow-up. Exact model settings are unverified. No provider calls were made. The original verification below describes the earlier preparation stage.
+
+<details>
+<summary>Original Docker CI fix request</summary>
+
+```text
+LinguaSeed AI — Stage 08A.1 Docker CI Fix
+
+The first GitHub Actions Docker verification failed.
+
+Workflow:
+https://github.com/kvodivyalakshmi/LinguaSeed/actions/runs/53164001135/job/164630759321
+
+The Docker image built successfully.
+
+Actual error:
+
+#27 exporting layers 1.0s done
+#27 writing image sha256 completed
+#27 naming to docker.io/library/linguaseed-ci done
+#27 DONE 1.0s
+curl: (56) Recv failure: Connection reset by peer
+Error: Process completed with exit code 1.
+
+Investigate and fix the Docker startup and
+CI smoke test.
+
+Inspect:
+- Dockerfile
+- .dockerignore
+- .github/workflows/ci.yml
+- backend/app/serve.py
+- backend/app/main.py
+- backend/app/hosting.py
+- Database initialization and migrations
+
+Requirements:
+
+1. Identify possible container startup failures,
+including non-root filesystem permissions,
+missing files, environment configuration,
+temporary SQLite paths and port binding.
+
+2. Review the existing curl readiness check.
+The current retry configuration may not handle
+connection reset errors.
+
+Implement a bounded readiness polling loop
+with a maximum wait of 60 seconds.
+
+Handle connection refused, connection reset
+and temporary startup failures.
+
+Require a successful HTTP 200 response and
+the expected health response content.
+
+3. Monitor container state during startup.
+If the container exits, fail immediately with
+useful sanitized diagnostics.
+
+4. Capture sanitized Docker logs and container
+exit status on failure before cleanup.
+
+Avoid automatically removing the container
+before diagnostics are collected.
+
+Never print environment secrets or credentials.
+
+5. Preserve all existing smoke test assertions,
+visitor isolation, non-root execution and
+security protections.
+
+Do not bypass tests or suppress genuine failures.
+
+6. Verify that the container can start without
+a Groq API key, using existing offline behavior.
+
+7. Test locally where possible.
+If Docker remains unavailable, clearly report
+that remote verification is pending.
+
+8. Update Stage 08A.1 evidence with the failure,
+investigation and corrective changes.
+
+No unnecessary application changes.
+No automatic commit or push.
+
+Provide the root cause if established,
+changes made and exact Git commands.
+```
+
+</details>
 
 ## Decisions and changes
 
