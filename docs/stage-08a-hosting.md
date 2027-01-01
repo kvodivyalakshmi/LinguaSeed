@@ -1,5 +1,7 @@
 # Stage 08A · Render free-tier demonstration
 
+**Stage 08A.1 update.** The [full hosted design](render-full-deployment.md) adds separate visitor databases, request limits and provider consent. The [static demo](render-deployment.md) is an optional fallback. The following assessment describes the original local application.
+
 **Block public hosting of the current application.** The release is a local single-user prototype. The safest first public demo is a read-only fictional sample with local browser interactions and no external provider. A writable public demo needs a separate isolation design and verification before deployment.
 
 | Area | Current behavior | Stage 08A requirement |

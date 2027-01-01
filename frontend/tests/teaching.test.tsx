@@ -12,7 +12,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 async function fill() {
   const user = userEvent.setup()
-  render(<MemoryRouter initialEntries={[base + '/teach/vocabulary']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><App /></MemoryRouter>)
+  render(<MemoryRouter initialEntries={[base + '/teach/vocabulary']}><App /></MemoryRouter>)
   await user.type(await screen.findByLabelText(/How do you say this in Fictional Willow/), 'méra')
   await user.type(screen.getByLabelText(/What does this word mean/), 'mist')
   await user.selectOptions(screen.getByLabelText(/Writing script/), 'Latin')
@@ -69,7 +69,7 @@ test('confirms an existing pending entry without creating another revision', asy
     return Promise.resolve(Response.json(language))
   })
   vi.stubGlobal('fetch', fetch)
-  render(<MemoryRouter initialEntries={[entryPath]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><App /></MemoryRouter>)
+  render(<MemoryRouter initialEntries={[entryPath]}><App /></MemoryRouter>)
   const user = userEvent.setup()
   const action = await screen.findByRole('button', { name: 'Confirm Entry' })
   expect(screen.getAllByText('Needs confirmation').length).toBeGreaterThan(0)

@@ -9,6 +9,11 @@
   "scripts": {
     "dev": "vite --strictPort",
     "build": "tsc --noEmit && vite build",
+    "build:hosted": "tsc --noEmit && vite build --mode hosted",
+    "build:demo": "tsc --noEmit && vite build --mode demo",
+    "preview:demo": "vite preview --mode demo --strictPort",
+    "test:demo": "playwright test --config=playwright.demo.config.ts",
+    "test:hosted": "playwright test --config=playwright.hosted.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
@@ -20,7 +25,7 @@
     "lucide-react": "0.468.0",
     "react": "19.1.1",
     "react-dom": "19.1.1",
-    "react-router-dom": "6.30.6"
+    "react-router-dom": "7.18.8"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",

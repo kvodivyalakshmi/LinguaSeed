@@ -18,7 +18,7 @@ export default defineConfig({
     {
       command: `${npm} run dev -- --host 127.0.0.1 --port ${frontendPort}`,
       url: isolatedFrontendOrigin,
-      env: { VITE_API_URL: isolatedApiOrigin },
+      env: { VITE_API_URL: isolatedApiOrigin, VITE_DEMO_MODE: 'false' },
       reuseExistingServer: false,
     },
     {

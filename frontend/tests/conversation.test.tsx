@@ -16,7 +16,7 @@ async function open() {
     .mockResolvedValueOnce(Response.json({ id: 'session', version: 0, messages: [] }))
   vi.stubGlobal('fetch', fetch)
   vi.stubGlobal('scrollTo', vi.fn())
-  render(<MemoryRouter initialEntries={[path]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+  render(<MemoryRouter initialEntries={[path]}>
     <App />
   </MemoryRouter>)
   const input = await screen.findByRole('textbox', { name: 'Message' })

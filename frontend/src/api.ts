@@ -27,7 +27,8 @@ export type Language = Omit<Registration, 'native_name' | 'code' | 'country' | '
   needs_confirmation_count: number
 }
 
-const base = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
+export const hosted = import.meta.env.VITE_HOSTED === true
+const base = hosted ? '' : (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 
 export class RateLimitError extends Error {
   constructor(message: string, readonly retryAfter?: number) {
@@ -38,6 +39,11 @@ export class RateLimitError extends Error {
 export async function send(path: string, options?: RequestInit): Promise<Response> {
   let response: Response
   try {
+    if (hosted && options?.method === 'POST') {
+      const headers = new Headers(options.headers)
+      headers.set('X-LinguaSeed', '1')
+      options = { ...options, headers }
+    }
     response = await fetch(base + '/api' + path, options)
   } catch {
     throw new Error('Could not reach the registry. Check that the API is running and try again.')

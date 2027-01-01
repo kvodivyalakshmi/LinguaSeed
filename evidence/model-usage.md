@@ -28,5 +28,7 @@
 | 06A | Release review, dependency checks and evidence cleanup | Codex, Python, npm, Edge and Playwright | Exact Codex settings unverified. Fictional fixtures and mocked providers. No live Groq calls. Original model evidence retained with privacy masks. |
 | 06B | Native-speaker worksheet, scoring and closure | Codex, local MCP SDK, Python and Edge | Codex settings unverified. Offline retrieval and rule construction with no external inference or training. The contributing native speaker rated all 18 cases. |
 | 07 | CI implementation and local verification | Codex, actionlint, Python, npm and Playwright | Exact Codex settings unverified. Fictional fixtures, mocked providers and deterministic evaluation. No live Groq calls. |
+| 08A | Public demo, static build, regression tests and evidence | Codex, Node.js, npm and Playwright | Exact model and reasoning settings unverified. No live AI or MCP calls in the demo. |
+| 08A.1 | Full application hosting and security checks | Codex, Python, npm, pip-audit and Playwright | Exact Codex settings unverified. Groq SDK mocked for automated tests. No live inference. Default hosted model configuration is openai/gpt-oss-120b. |
 
 The captures verify the displayed Codex settings. Per-turn attribution would require session logs. Stages 01 and 02 did not use an application LLM provider.

@@ -1,0 +1,38 @@
+.demo-banner, .bubble {
+  background: #e3ebdd;
+}
+.demo-banner p {
+  font-size: .92rem;
+}
+.demo-banner button {
+  padding: .45rem .75rem;
+}
+.bubble, .draft {
+  padding: 1rem;
+  border-radius: .8rem;
+}
+.bubble {
+  justify-self: end;
+}
+.draft {
+  background: #f8f6ee;
+  border: 1px solid var(--line);
+}
+a.panel:hover {
+  border-color: #246859;
+}
+@media (max-width: 700px) {
+  .header-inner {
+    gap: .5rem;
+  }
+  .header-inner nav {
+    gap: 0;
+    font-size: .9rem;
+  }
+  .header-inner nav a {
+    padding: .45rem;
+  }
+  .hero .inline-link {
+    margin-right: .5rem;
+  }
+}

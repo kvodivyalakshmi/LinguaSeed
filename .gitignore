@@ -11,6 +11,7 @@ service-account*.json
 __pycache__/
 *.py[cod]
 .venv/
+.venv-host/
 venv/
 .pytest_cache/
 .mypy_cache/
@@ -22,6 +23,7 @@ htmlcov/
 # Frontend
 node_modules/
 dist/
+dist-demo/
 build/
 coverage/
 *.tsbuildinfo

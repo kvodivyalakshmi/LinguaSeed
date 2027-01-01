@@ -51,7 +51,7 @@ export function Summary({ value, kind, conversation }: { value: Content | Revisi
     </div>}
     <div className="knowledge-source">
       <h3><BookOpen size={17} aria-hidden="true" /> Source</h3>
-      <p>{conversation ? 'Conversation' : 'source_type' in value.source ? String(value.source.source_type).replaceAll('_', ' ') : 'Manual form'}
+      <p>{conversation ? 'Conversation' : 'source_type' in value.source ? String(value.source.source_type).replaceAll('_', ' ') : value.source.licence ? 'Language pack' : 'Manual form'}
         {value.source.source_name && ' · ' + value.source.source_name}
       </p>
       {'source_type' in value.source && value.source.source_type === 'language_pack' &&

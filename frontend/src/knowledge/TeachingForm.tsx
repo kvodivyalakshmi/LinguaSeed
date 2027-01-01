@@ -1,7 +1,7 @@
 import { ArrowLeft, Check, Plus, X } from 'lucide-react'
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Language } from '../api'
+import { hosted, Language } from '../api'
 import { Content, Entry, FormKind, formLabels, info, Kind, knowledge, knowledgePath, Source } from './api'
 import { grammaticalLabels, Summary } from './Summary'
 
@@ -41,7 +41,9 @@ function ScriptSelect({ label, value, change, scripts, required }: {
 
 function blank(language: Language): Content {
   let previous = ''
-  try { previous = localStorage.getItem('linguaseed.script.' + language.id) ?? '' } catch { /* Storage may be disabled. */ }
+  if (!hosted) {
+    try { previous = localStorage.getItem('linguaseed.script.' + language.id) ?? '' } catch { /* Storage may be disabled. */ }
+  }
   return {
     text: '', script: language.scripts.includes(previous) ? previous : (language.scripts.length === 1 ? language.scripts[0] : ''),
     meaning_language: 'English', additional_meanings: [], variants: [], examples: [], attributes: {}, source: {},
@@ -162,7 +164,9 @@ export function TeachingForm({ language, kind, entry, conversation }: {
         expected_revision: entry.revision.number,
         correction_reason: reason.trim() ? reason : undefined,
       })
-      try { localStorage.setItem('linguaseed.script.' + language.id, review.script) } catch { /* Storage may be disabled. */ }
+      if (!hosted) {
+        try { localStorage.setItem('linguaseed.script.' + language.id, review.script) } catch { /* Storage may be disabled. */ }
+      }
       setSaved(saved)
     } catch (failure) {
       setError((failure as Error).message)

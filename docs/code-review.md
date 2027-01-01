@@ -51,6 +51,16 @@ The [migration environment](../backend/migrations/env.py) uses an explicit SQLit
 
 React escapes rendered strings and filters the selected language’s results. Gradio disables Markdown rendering and escapes metadata. Its browser fixture checks a second session. MCP is read-only with bounded replies and no arbitrary file query. The provider adapters constrain output and report short errors. These checks cover normal local use. The [evaluation](evaluation-report.md) describes the actual tests and remaining gaps.
 
+## Stage 08A.1 hosted application
+
+The hosted boundary checks origin, session cookie, write headers, request sizes and concurrency before routing. Each session uses a separate SQLite file. The public service disables API documentation, access logging and provider retries. Hosted imports keep the standalone ZIP validation and add smaller limits and visitor-specific review digests. The provider requires a strict consent flag. The [test record](../evidence/stage-08a1-full-deployment.md) covers isolation, failure handling and storage exhaustion.
+
+The current backend runtime requirements passed pip-audit. The frontend production audit passed in Stage 08A. Development-only jsdom dependencies remain flagged. Review the actual image and base layers after the Linux build. Anonymous visitors can exhaust available session slots. The shared Groq budget resets at process restart. Confirm free-plan limits and verify deployment before sharing. The existing Git history still requires separate privacy review.
+
+## Stage 08A static demo
+
+React Router DOM 7.18.8 replaces 6.30.6. The production audit initially identified route matching, redirect and server hydration issues. The demo uses fixed internal links and client routing only. Both builds passed with the new router. The final production audit reported zero vulnerabilities. The full audit still reports high severity findings in test-only jsdom dependencies parse5 and ws. These packages are outside the static bundle. Keep test servers on loopback and use fictional fixtures. The Python and shared API findings apply to the separate local services.
+
 ## Stage 06A disposition
 
 The original severity and results above are the Stage 06 baseline. These decisions apply to a local demo with fictional data. The [Stage 08A assessment](stage-08a-hosting.md) covers public hosting separately.

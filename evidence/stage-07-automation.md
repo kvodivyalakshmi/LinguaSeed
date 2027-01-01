@@ -1,6 +1,6 @@
 # Stage 07 · Continuous integration and automation
 
-**Implemented and checked locally. The first GitHub-hosted run is pending.** The [workflow](../.github/workflows/ci.yml) runs one offline validation job on a GitHub-hosted Ubuntu 24.04 runner with Python 3.13 and Node.js 24. It uses the official v7 actions for checkout, runtime setup and failure artifacts. The README badge points to the repository’s main branch.
+**Implemented and checked locally. The project owner reported that the [first GitHub-hosted run](https://github.com/kvodivyalakshmi/LinguaSeed/actions/runs/52914368026) passed. The outcome is user-reported.** The [workflow](../.github/workflows/ci.yml) runs one offline validation job on a GitHub-hosted Ubuntu 24.04 runner with Python 3.13 and Node.js 24. It uses the official v7 actions for checkout, runtime setup and failure artifacts. The README badge points to the repository’s main branch.
 
 ## Triggers and permissions
 

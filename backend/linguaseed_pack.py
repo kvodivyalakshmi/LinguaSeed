@@ -168,7 +168,7 @@ def validate(m, tables):
         require(counts[form["entry_id"]] <= 20, "Too many alternative forms.")
 
 
-def read_archive(data):
+def read_archive(data, *, max_total=MAX_TOTAL):
     require(len(data) <= MAX_UPLOAD, "The ZIP exceeds 4 MiB.")
     require(data.startswith(b"PK\x03\x04"), "Choose a valid ZIP language pack.")
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
@@ -177,7 +177,8 @@ def read_archive(data):
         require(all(member.filename == member.orig_filename for member in members), "Unsafe ZIP path.")
         require(len(set(names)) == len(names), "Duplicate ZIP member.")
         require(set(names) == FILES, "Expected exactly seven named files at the ZIP root.")
-        require(sum(member.file_size for member in members) <= MAX_TOTAL, "Uncompressed pack exceeds 12 MiB.")
+        require(sum(member.file_size for member in members) <= min(max_total, MAX_TOTAL),
+                "Uncompressed pack exceeds the size limit.")
         files = {}
         for member in members:
             require(not member.flag_bits & 1 and not stat.S_ISLNK(member.external_attr >> 16)
@@ -186,7 +187,7 @@ def read_archive(data):
             require(member.file_size <= MAX_MEMBER and member.file_size <= 100 * max(1, member.compress_size),
                     "ZIP member is too large or excessively compressed.")
             with archive.open(member) as stream:
-                raw = stream.read(MAX_MEMBER + 1)
+                raw = stream.read(min(member.file_size, MAX_MEMBER) + 1)
                 require(len(raw) == member.file_size, "Invalid ZIP size.")
                 files[member.filename] = raw
     return files
@@ -211,7 +212,7 @@ class LanguagePack:
         return [entry for entry in self.sentences if key in normal(entry["text"])]
 
 
-def load(source):
+def load(source, *, max_total=MAX_TOTAL, max_entries=MAX_ENTRIES):
     """Validate a path or ZIP bytes without extracting files to disk."""
     try:
         if isinstance(source, bytes):
@@ -219,7 +220,7 @@ def load(source):
         else:
             with Path(source).open("rb") as file:
                 data = file.read(MAX_UPLOAD + 1)
-        files = read_archive(data)
+        files = read_archive(data, max_total=max_total)
         decoded = {name: value.decode("utf-8") for name, value in files.items()}
         for name in ("README.md", "LICENSE.txt"):
             text(decoded[name], MAX_MEMBER)
@@ -228,6 +229,7 @@ def load(source):
         manifest = objects["manifest.json"]
         tables = {name: objects[name + ".json"] for name in TABLES}
         validate(manifest, tables)
+        require(sum(manifest["counts"][k] for k in KINDS) <= max_entries, "Too many lessons for this workspace.")
         for name, checksum in manifest["checksums"].items():
             require(hashlib.sha256(files[name]).hexdigest() == checksum, "File checksum mismatch.")
         credits = "\n".join(manifest[key] for key in ("author", "attribution") if key in manifest)

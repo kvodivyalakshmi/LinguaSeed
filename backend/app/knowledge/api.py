@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
 from ..models import Language
+from ..database import request_engine
 from .repository import KnowledgeConflict, KnowledgeRepository
 from .schemas import Confirmation, Correction, EntryPage, EntryRead, Kind, KnowledgeInput, KnowledgeStats, RevisionRead, StatusFilter
 from .service import InvalidContribution, KnowledgeService, entry_read, normalize, revision_read
@@ -13,7 +14,7 @@ router = APIRouter(prefix="/api/languages/{language_id}", tags=["Linguistic know
 
 
 def language_repository(language_id: UUID, request: Request):
-    with Session(request.app.state.engine) as session:
+    with Session(request_engine(request)) as session:
         language = session.get(Language, str(language_id))
         if language is None:
             raise HTTPException(404, "Language not found.")

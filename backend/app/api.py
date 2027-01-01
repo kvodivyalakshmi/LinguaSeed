@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from .knowledge.repository import KnowledgeRepository
+from .database import request_engine
 from .repositories import DuplicateSlug, LanguageRepository
 from .schemas import LanguageCreate, LanguageRead
 from .services import LanguageService
@@ -13,7 +14,7 @@ router = APIRouter(prefix="/api")
 
 
 def language_service(request: Request):
-    with Session(request.app.state.engine) as session:
+    with Session(request_engine(request)) as session:
         yield LanguageService(LanguageRepository(session))
 
 

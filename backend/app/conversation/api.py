@@ -1,5 +1,7 @@
 import logging
 from datetime import UTC, datetime
+from functools import partial
+from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException, Request
@@ -30,6 +32,7 @@ class CardAction(Action):
 
 class Turn(Action):
     text: Text
+    groq_consent: bool = Field(default=False, strict=True)
 
 
 class FeedbackInput(Action):
@@ -124,7 +127,13 @@ def message(workspace: Workspace, conversation_id: UUID, data: Turn, request: Re
     repository.session.expunge(language)
     repository.session.commit()
     try:
-        teach(language, state, data.text, entries, request.app.state.provider)
+        provider = request.app.state.provider
+        if request.app.state.hosted:
+            visitor = request.state.visitor
+            if row.version >= 50:
+                raise ProviderError(409, "Start a new conversation to continue.")
+            provider = SimpleNamespace(extract=partial(provider.extract, visitor=visitor, consent=data.groq_consent))
+        teach(language, state, data.text, entries, provider)
     except ProviderError as error:
         logger.warning("conversation provider status=%d", error.status)
         headers = {"Retry-After": str(error.retry_after)} if error.retry_after else None
@@ -132,7 +141,8 @@ def message(workspace: Workspace, conversation_id: UUID, data: Turn, request: Re
     except Exception as error:
         logger.error("conversation processing failure type=%s", type(error).__name__)
         raise HTTPException(500, "Could not process this turn. Your previous conversation is available.") from None
-    logger.info("conversation intent=%s origin=%s", state.intent, state.origin)
+    if not request.app.state.hosted:
+        logger.info("conversation intent=%s origin=%s", state.intent, state.origin)
     return write(workspace, row, state)
 
 

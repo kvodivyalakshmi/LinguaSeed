@@ -2,7 +2,9 @@
 
 import json
 import math
+import os
 import time
+from collections import deque
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from threading import Lock
@@ -237,11 +239,19 @@ def retry_seconds(value: str | None) -> int | None:
 
 
 class GroqProvider:
-    def __init__(self):
+    def __init__(self, *, hosted=False):
+        self.hosted = hosted
         self._retry_until = 0.0
         self._lock = Lock()
+        if hosted:
+            from ..hosting import setting
+            self.session_limit = setting("LINGUASEED_AI_SESSION_LIMIT", 12, 60)
+            self.global_limit = setting("LINGUASEED_AI_HOURLY_LIMIT", 60, 300)
+            self.calls = deque()
 
-    def extract(self, context: dict) -> TurnResult:
+    def extract(self, context: dict, *, visitor=None, consent=False) -> TurnResult:
+        if self.hosted and (not consent or visitor is None):
+            raise ProviderError(403, "Allow Groq processing for this turn or use local recall and forms.")
         # Only provider calls share this gate. Local queries and form writes bypass it.
         if not self._lock.acquire(blocking=False):
             raise ProviderError(409, "A conversation request is already in progress.")
@@ -249,40 +259,61 @@ class GroqProvider:
             remaining = math.ceil(self._retry_until - time.monotonic())
             if remaining > 0:
                 raise ProviderError(429, "Groq’s request limit was reached.", remaining)
-            return self._complete(context)
+            return self._complete(context, visitor) if self.hosted else self._complete(context)
         finally:
             self._lock.release()
 
-    def _complete(self, context: dict) -> TurnResult:
-        settings = dotenv_values(ENV_FILE, interpolate=False)
+    def _complete(self, context: dict, visitor=None) -> TurnResult:
+        settings = os.environ if self.hosted else dotenv_values(ENV_FILE, interpolate=False)
         key = settings.get("GROQ_API_KEY")
         if not key or not key.strip():
+            if self.hosted:
+                raise ProviderError(503, "Groq is unavailable. You can still use forms and local recall.")
             raise ProviderError(503, "Set GROQ_API_KEY in backend/.env to use conversation.")
         model = (settings.get("GROQ_MODEL") or "").strip() or DEFAULT_MODEL
+        content = json.dumps(context, ensure_ascii=False)
+        if self.hosted:
+            if len(content.encode("utf8")) > 32 * 1024:
+                raise ProviderError(413, "This turn has too much context. Start a shorter conversation.")
+            now = time.monotonic()
+            while self.calls and self.calls[0] <= now - 3600:
+                self.calls.popleft()
+            if visitor.ai_calls >= self.session_limit:
+                raise ProviderError(429, "This session has used its AI allowance. Forms and local recall remain available.")
+            if len(self.calls) >= self.global_limit:
+                raise ProviderError(429, "The shared AI allowance is exhausted. Try later.",
+                                    math.ceil(self.calls[0] + 3600 - now))
+            visitor.ai_calls += 1
+            self.calls.append(now)
         try:
-            with groq.Groq(api_key=key.strip(), timeout=25, max_retries=0) as client:
+            options = {"base_url": "https://api.groq.com"} if self.hosted else {}
+            with groq.Groq(api_key=key.strip(), timeout=25, max_retries=0, **options) as client:
                 prompt = INSTRUCTIONS + "\nJSON schema: " + turn_schema()
-                for attempt in range(2):
+                for attempt in range(1 if self.hosted else 2):
                     result = client.chat.completions.create(
                         model=model,
                         messages=[
                             {"role": "system", "content": prompt},
-                            {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
+                            {"role": "user", "content": content},
                         ],
                         temperature=0,
-                        max_completion_tokens=1400 if attempt == 0 else 2000,
+                        max_completion_tokens=2000 if self.hosted or attempt else 1400,
                         response_format={"type": "json_object"},
                     )
                     try:
                         return parse_completion(result)
                     except ProviderError:
-                        if attempt or (result.choices and result.choices[0].finish_reason not in ("length", "stop")):
+                        if self.hosted or attempt or (result.choices and result.choices[0].finish_reason not in ("length", "stop")):
                             raise
                         prompt += "\nRetry with a concise, complete JSON object. Use only supported fields and labels."
         except groq.AuthenticationError:
+            if self.hosted:
+                raise ProviderError(503, "Groq is temporarily unavailable.") from None
             raise ProviderError(503, "Groq rejected the credentials. Check backend/.env.") from None
         except groq.RateLimitError as error:
             delay = retry_seconds(error.response.headers.get("Retry-After"))
+            if self.hosted:
+                delay = min(delay or 60, 3600)
             if delay:
                 self._retry_until = time.monotonic() + delay
             raise ProviderError(429, "Groq’s request limit was reached. Please try again later.", delay) from None

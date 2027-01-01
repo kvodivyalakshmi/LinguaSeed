@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowUp, BookOpen, Braces, History, LoaderCircle, MessageCircle, Plus, Sprout } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Language, RateLimitError, registry, request } from './api'
+import { hosted, Language, RateLimitError, registry, request } from './api'
 import { LoadError, useRegistryResource } from './Languages'
 import { Content, info, Kind } from './knowledge/api'
 import { TeachingForm } from './knowledge/TeachingForm'
@@ -56,6 +56,7 @@ function Chat({ language, path, initial }: {
   const [history, setHistory] = useState(initial.history)
   const [current, setCurrent] = useState(initial.current)
   const [text, setText] = useState('')
+  const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
   const submitting = useRef(false)
   const [retry, setRetry] = useState<{ text: string; deadline: number }>()
@@ -114,6 +115,7 @@ function Chat({ language, path, initial }: {
     try {
       setCurrent(id ? await request<Thread>(path + '/' + id) : undefined)
       setReviews({})
+      setConsent(false)
       setRetry(undefined)
       setRemaining(0)
       setShowHistory(false)
@@ -138,7 +140,7 @@ function Chat({ language, path, initial }: {
       setCurrent(thread)
       const result = await post(path + '/' + thread.id + '/' + action, {
         version: thread.version,
-        ...(action === 'messages' ? { text } : { draft_id: draft?.id, content }),
+        ...(action === 'messages' ? { text, ...(hosted && { groq_consent: consent }) } : { draft_id: draft?.id, content }),
         ...feedback,
         ...(action === 'confirm-all' ? {
           reviews: drafts.map(item => ({ draft_id: item.id, content: reviews[item.id] ?? item.content })),
@@ -234,11 +236,16 @@ function Chat({ language, path, initial }: {
         <div className="chat-bottom">
           {error && <p role="alert" className="error">{error}</p>}
           {retry && <div className="chat-retry" role="status">
-            {remaining > 0 ? `Groq’s request limit was reached. Retry in ${remaining} ${remaining === 1 ? 'second' : 'seconds'}.`
+            {remaining > 0 ? `${hosted ? 'AI limit reached.' : 'Groq’s request limit was reached.'} Retry in ${remaining} ${remaining === 1 ? 'second' : 'seconds'}.`
               : 'You can retry your message now.'}
             {text !== retry.text && <button type="button" className="inline-link" disabled={busy}
               onClick={() => { setText(retry.text); input.current?.focus() }}>Restore message</button>}
           </div>}
+          {hosted && <label className="chat-disclosure">
+            <input type="checkbox" checked={consent} disabled={busy} onChange={event => setConsent(event.target.checked)} />
+            {' '}Allow Groq to process my messages, recent chat, drafts, predictions, language details and confirmed lesson excerpts.
+            Leave unchecked for local recall. Uncheck to stop sharing future turns.
+          </label>}
           <form className="chat-input" onSubmit={event => { event.preventDefault(); act('messages') }}>
             <textarea ref={input} aria-label="Message" rows={2} maxLength={2000} value={text}
               disabled={busy} placeholder={current?.focus ? 'Write your correction or alternative…' :
@@ -252,7 +259,7 @@ function Chat({ language, path, initial }: {
               }} />
             <button aria-label="Send" className="button primary" disabled={busy || waiting || !text.trim()}><ArrowUp size={21} /></button>
           </form>
-          <p className="chat-disclosure">Chats stay on this device. Groq may process messages, recent context and confirmed lessons.</p>
+          {!hosted && <p className="chat-disclosure">Chats stay on this device. Groq may process messages, recent context and confirmed lessons.</p>}
         </div>
       </div>
     </div>

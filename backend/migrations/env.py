@@ -12,7 +12,7 @@ if context.is_offline_mode():
     with context.begin_transaction():
         context.run_migrations()
 else:
-    engine = build_engine(database_url())
+    engine = build_engine(context.config.attributes.get("database_url") or database_url())
     try:
         with engine.connect() as connection:
             # SQLite batch migrations replace referenced tables. Suspend FK

@@ -1,6 +1,6 @@
 import { Download, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { request, send, type Language } from '../api'
+import { hosted, request, send, type Language } from '../api'
 import { Summary } from '../knowledge/Summary'
 import type { Content, Kind } from '../knowledge/api'
 import './packs.css'
@@ -149,8 +149,8 @@ export function ImportPack({ refresh }: { refresh: () => void }) {
   async function inspect(zip: File, target = '') {
     if (busy) return
     reset()
-    if (!zip.name.toLowerCase().endsWith('.zip') || zip.size > 4 * 1024 * 1024) {
-      setError('Choose a ZIP file up to 4 MiB.')
+    if (!zip.name.toLowerCase().endsWith('.zip') || zip.size > (hosted ? 256 * 1024 : 4 * 1024 * 1024)) {
+      setError(hosted ? 'Choose a ZIP file up to 256 KiB.' : 'Choose a ZIP file up to 4 MiB.')
       return
     }
     setFile(zip)
@@ -162,6 +162,19 @@ export function ImportPack({ refresh }: { refresh: () => void }) {
       }))
     } catch (error) { setError((error as Error).message) }
     finally { setBusy(false) }
+  }
+
+  async function sample() {
+    setBusy(true)
+    try {
+      const response = await fetch('/fictional-meadow.zip')
+      if (!response.ok) throw new Error()
+      await inspect(new File([await response.blob()], 'fictional-meadow.zip', { type: 'application/zip' }))
+    } catch {
+      setError('The fictional sample is unavailable.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function confirm() {
@@ -190,15 +203,17 @@ export function ImportPack({ refresh }: { refresh: () => void }) {
         <p>{result.name} · {result.imported} new · {result.duplicates} duplicates · {result.conflicts} conflicts skipped</p>
         {result.confirmed > 0 && <p>{result.confirmed} previously imported lessons confirmed.</p>}
         <p>{result.trusted ? 'Trusted lessons are ready for personal use.' : 'New lessons await your review.'}</p>
-      </div> : !preview ? <label className={'pack-drop' + (dragging ? ' dragging' : '')}
+      </div> : !preview ? <>
+        {hosted && <button className="button secondary" disabled={busy} onClick={sample}>Review Fictional Meadow sample</button>}
+        <label className={'pack-drop' + (dragging ? ' dragging' : '')}
         onDragOver={(event) => { event.preventDefault(); setDragging(true) }}
         onDragLeave={() => setDragging(false)}
         onDrop={(event) => { event.preventDefault(); setDragging(false); const zip = event.dataTransfer.files[0]; if (zip) void inspect(zip) }}>
         <Upload size={28} /> Drop a ZIP here or choose a file
-        <span className="field-note">Up to 4 MiB. You’ll review the lessons before importing.</span>
+        <span className="field-note">Up to {hosted ? '256 KiB' : '4 MiB'}. You’ll review the lessons before importing.</span>
         <input className="sr-only" type="file" accept=".zip,application/zip" disabled={busy}
           onChange={(event) => { const zip = event.target.files?.[0]; event.target.value = ''; if (zip) void inspect(zip) }} />
-      </label> : <>
+      </label></> : <>
         <h3>{preview.manifest.language.name} {preview.manifest.language.native_name && '· ' + preview.manifest.language.native_name}</h3>
         <p>{[preview.manifest.language.code, ...preview.manifest.language.scripts, 'Version ' + preview.manifest.version,
           licences[preview.manifest.licence]].filter(Boolean).join(' · ')}</p>

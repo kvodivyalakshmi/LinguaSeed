@@ -25,6 +25,18 @@ Keep speaker-reviewed evaluation cases separate from retrieval content. Record e
 
 Start with local SQLite. A Google Cloud SQLite pilot can use a single Compute Engine instance with durable storage and verified backups. Move to a managed relational database before scaling the API horizontally. Keep frontend hosting and provider credentials independent of the database choice.
 
+## Stage 08A.1 full hosted application
+
+The Docker build compiles the regular React entry in hosted mode. FastAPI serves the build and the REST routes on one origin. The server uses a single worker and a temporary directory. Alembic migrates an empty template before the health route becomes available. A browser opening the app receives an opaque cookie and a separate SQLite copy. Request-scoped engines isolate every registry, lesson, revision, conversation and pack operation. The hosted application ignores the local database path.
+
+The visitor boundary limits requests and body sizes. A periodic sweep removes expired databases after active requests finish. Pack previews bind their review digest to the visitor. The existing conversation service resolves local answers first. Only a consented provider turn can use the server-side Groq credentials. The instance shares a rolling budget across anonymous sessions. The [deployment guide](render-full-deployment.md) details the limits and restart behavior.
+
+## Stage 08A static demonstration
+
+Vite selects the demo entry when the build flag is exactly true. The default entry loads the REST application. The demo shares the brand, homepage, knowledge types and lesson summaries. It initializes a registry per React root from Fictional Meadow. Only confirmed form submissions enter the searchable list. Counts derive from that list. Reset restores the fixture and returns home. Refresh discards the entire registry.
+
+The production demo suppresses Vite environment exposure and blocks network connections through its content security policy. The ZIP is an integrity-pinned static asset. The conversational walkthrough uses a separate fictional lesson and the same memory operations. The MCP display uses fixed requests and sample responses. See the [Render guide](render-deployment.md).
+
 ## Stage 03A structured teaching
 
 React opens a teaching workspace from language details. The form presents a local draft for contributor review. FastAPI passes confirmed manual submissions and corrections to the knowledge service. The service validates language scripts, form relationships, and content identity. The SQLAlchemy repository scopes every entry lookup by language and type and advances the current revision and supersedes its predecessor in one transaction.

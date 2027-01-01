@@ -120,7 +120,8 @@ def slot(kind, item):
 
 
 def plan(session, binary, target_id):
-    pack = load(binary)
+    scope = session.info.get("review_scope")
+    pack = load(binary, max_total=512 * 1024, max_entries=150) if scope else load(binary)
     m = pack.manifest
     metadata = LanguageCreate.model_validate(pack.language)
     registry = LanguageRepository(session)
@@ -199,7 +200,8 @@ def plan(session, binary, target_id):
     }
     # Bind confirmation to the reviewed ZIP, destination and current revision set.
     snapshot = [(str(e.id), e.revision.number, e.revision.status) for e in current]
-    preview["review"] = hashlib.sha256(encode([hashlib.sha256(binary).hexdigest(), preview, snapshot])).hexdigest()
+    review = encode([hashlib.sha256(binary).hexdigest(), preview, snapshot])
+    preview["review"] = hashlib.sha256((scope or b"") + review).hexdigest()
     return preview, rows, target, metadata, old
 
 

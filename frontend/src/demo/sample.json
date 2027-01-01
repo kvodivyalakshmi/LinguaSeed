@@ -1,0 +1,96 @@
+{
+  "manifest": {
+    "attribution": "Synthetic examples for the LinguaSeed demonstration",
+    "author": "LinguaSeed fictional demo",
+    "checksums": {
+      "LICENSE.txt": "5ca240d960917f7f1cc48286e3a32521b6fa84d39f0fef0c67412c59960eb397",
+      "README.md": "f2a70a4b90e2b134fd67d387316cfaf8bede6f4f055fd316893141d1f378e829",
+      "alternative_forms.json": "defd9c0efd8cc5296483945c12ae1d0c523deadd9e42b8a50f0f5b5b817c8d8e",
+      "grammar.json": "dff30fc8131654f542b2afd48f5582ca95a220f869d395a6d39f0499b3e91a13",
+      "sentences.json": "3bcac3a96d30410fb8a64115560d823cfd1e543649987bb34e7370dcc1cc64cc",
+      "vocabulary.json": "906773f2729834135d09d80407acd0db2304d32f50524e347e3514abf84daddc"
+    },
+    "counts": {
+      "alternative_forms": 1,
+      "grammar": 1,
+      "sentences": 1,
+      "vocabulary": 2
+    },
+    "created_at": "2026-12-27T17:18:17.195268Z",
+    "format": "linguaseed.language-pack",
+    "language": {
+      "code": "qaa",
+      "name": "Fictional Meadow",
+      "native_name": "Méra",
+      "scripts": [
+        "Latin"
+      ]
+    },
+    "licence": "CC-BY-4.0",
+    "pack_id": "223580e1-8d38-4113-8a50-46376a17ce75",
+    "schema_version": "1.0.0",
+    "version": "1.0.0"
+  },
+  "vocabulary": [
+    {
+      "additional_meanings": [
+        "woodland tree"
+      ],
+      "category": "Noun",
+      "examples": [
+        {
+          "meaning": "I see the tree",
+          "script": "Latin",
+          "text": "ra nóru di"
+        }
+      ],
+      "id": "word-1",
+      "meaning": "tree",
+      "meaning_language": "English",
+      "script": "Latin",
+      "text": "nóru"
+    },
+    {
+      "category": "Noun",
+      "id": "word-2",
+      "meaning": "sky",
+      "meaning_language": "English",
+      "script": "Latin",
+      "text": "sela"
+    }
+  ],
+  "grammar": [
+    {
+      "category": "Word order",
+      "explanation": "Put a noun between the two fixed words.",
+      "id": "rule-1",
+      "meaning": "I see the [noun]",
+      "meaning_language": "English",
+      "pattern": "ra + [noun] + di",
+      "script": "Latin",
+      "text": "Fictional observations"
+    }
+  ],
+  "sentences": [
+    {
+      "attributes": {
+        "person": "I",
+        "tense": "Present"
+      },
+      "context": "During a walk",
+      "id": "sentence-1",
+      "meaning": "I see the tree",
+      "meaning_language": "English",
+      "script": "Latin",
+      "text": "ra nóru di"
+    }
+  ],
+  "alternative_forms": [
+    {
+      "entry_id": "word-1",
+      "kind": "spelling",
+      "script": "Latin",
+      "text": "noru"
+    }
+  ]
+}

@@ -23,7 +23,7 @@ beforeEach(() => { vi.stubGlobal('scrollTo', vi.fn()) })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 function open(path: string) {
-  render(<MemoryRouter initialEntries={[path]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><App /></MemoryRouter>)
+  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
   return userEvent.setup()
 }
 

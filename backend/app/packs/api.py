@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from linguaseed_pack import MAX_UPLOAD, PackError
 from ..knowledge.api import Workspace
+from ..database import request_engine
 from ..knowledge.repository import KnowledgeConflict
 from ..knowledge.service import InvalidContribution
 from ..repositories import DuplicateSlug
@@ -67,7 +68,9 @@ def download(workspace: Workspace, options: Options):
 
 @router.post("/language-packs/preview")
 def preview_import(request: Request, binary: Archive, language_id: UUID | None = None):
-    with Session(request.app.state.engine) as session:
+    with Session(request_engine(request)) as session:
+        if request.app.state.hosted:
+            session.info["review_scope"] = request.state.visitor.review_scope
         try:
             return plan(session, binary, str(language_id) if language_id else None)[0]
         except (PackError, InvalidContribution) as error:
@@ -79,7 +82,9 @@ def preview_import(request: Request, binary: Archive, language_id: UUID | None =
 @router.post("/language-packs/import")
 def confirm_import(request: Request, binary: Archive, review: Annotated[str, Query(pattern="^[a-f0-9]{64}$")],
                    language_id: UUID | None = None, trust: bool = False):
-    with Session(request.app.state.engine) as session:
+    with Session(request_engine(request)) as session:
+        if request.app.state.hosted:
+            session.info["review_scope"] = request.state.visitor.review_scope
         try:
             begin_write(session)
             result = import_pack(session, binary, str(language_id) if language_id else None, review, trust)

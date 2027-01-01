@@ -28,6 +28,8 @@ jobs:
       GRADIO_ANALYTICS_ENABLED: "False"
       GROQ_API_KEY: ""
       LINGUASEED_PACK: ""
+      VITE_DEMO_MODE: "false"
+      LINGUASEED_HOSTED: "false"
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -126,6 +128,48 @@ jobs:
         working-directory: frontend
         run: npm run test:e2e -- --reporter=list | tee "$RUNNER_TEMP/browser.txt"
 
+      - name: Build static demo
+        id: demo_build
+        working-directory: frontend
+        env:
+          VITE_DEMO_MODE: "true"
+          VITE_API_URL: "https://demo-canary.invalid"
+        run: |
+          npm run build:demo
+          cmp dist-demo/fictional-meadow.zip ../language-packs/fictional-meadow.zip
+          python -c 'import json, zipfile; z = zipfile.ZipFile("dist-demo/fictional-meadow.zip"); assert json.load(open("src/demo/sample.json", encoding="utf-8")) == {n[:-5]: json.loads(z.read(n)) for n in z.namelist() if n.endswith(".json")}'
+          if grep -rE 'demo-canary|127\.0\.0\.1:8000|GROQ_API_KEY' dist-demo/assets; then exit 1; fi
+
+      - name: Static demo workflows
+        id: demo_browser
+        working-directory: frontend
+        run: npm run test:demo -- --reporter=list | tee "$RUNNER_TEMP/demo.txt"
+
+      - name: Hosted application build and browser
+        id: hosted
+        working-directory: frontend
+        env:
+          VITE_API_URL: "https://hosted-canary.invalid"
+          VITE_PRIVATE_TEST: "hosted-canary"
+        run: |
+          npm run build:hosted
+          if grep -rE 'hosted-canary|127\.0\.0\.1:8000|GROQ_API_KEY|Scripted walkthrough' dist/assets; then exit 1; fi
+          npm run test:hosted -- --reporter=list | tee "$RUNNER_TEMP/hosted.txt"
+
+      - name: Build and smoke test Docker web service
+        id: docker
+        run: |
+          docker build --tag linguaseed-ci .
+          origin=http://127.0.0.1:5196
+          container=$(docker run -d --rm -p 127.0.0.1:5196:10000 -e LINGUASEED_ORIGIN="$origin" linguaseed-ci)
+          trap 'docker stop "$container" >/dev/null' EXIT
+          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused "$origin/api/health" | grep -q '"ok"'
+          test "$(docker exec "$container" id -u)" = 10001
+          docker exec "$container" python -c 'from pathlib import Path; assert not list(Path("/srv").rglob(".env*")); assert not list(Path("/srv").rglob("*.sqlite*")); assert [p.name for p in Path("/srv").rglob("*.zip")] == ["fictional-meadow.zip"]'
+          curl -fsS "$origin/languages/new" | grep -q 'id="root"'
+          curl -fsS "$origin/fictional-meadow.zip" | cmp - language-packs/fictional-meadow.zip
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$origin/api/languages")" = 401
+
       - name: Summarize checks
         if: always()
         run: |
@@ -147,9 +191,13 @@ jobs:
             echo '| Production build | ${{ steps.build.outcome }} |'
             echo '| Chromium installation | ${{ steps.chromium.outcome }} |'
             echo '| Playwright | ${{ steps.browser.outcome }} |'
+            echo '| Static demo build | ${{ steps.demo_build.outcome }} |'
+            echo '| Static demo browser | ${{ steps.demo_browser.outcome }} |'
+            echo '| Hosted browser | ${{ steps.hosted.outcome }} |'
+            echo '| Docker build and smoke test | ${{ steps.docker.outcome }} |'
             echo
             echo '### Reported counts'
-            for suite in backend playground mcp vitest browser evaluation; do
+            for suite in backend playground mcp vitest browser demo hosted evaluation; do
               file="$RUNNER_TEMP/$suite.txt"
               if [[ -f "$file" ]]; then
                 echo

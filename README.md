@@ -8,6 +8,10 @@ LinguaSeed AI is a personal, human-teachable language extension platform for und
 
 Review and save a word, sentence, or rule to make it immediately ready for personal use. Older unconfirmed entries can be confirmed explicitly. Browse your knowledge, correct entries, and inspect earlier revisions.
 
+**Stage 08A.1** prepares the full application as a single Docker web service. Visitors get temporary, isolated workspaces and can opt into real Groq conversations. The hosted frontend and API passed local tests. Docker, Render and live provider verification remain pending. See the [full deployment guide](docs/render-full-deployment.md) and [evidence](evidence/stage-08a1-full-deployment.md).
+
+**Stage 08A** provides an optional [static fallback](docs/render-deployment.md) with Fictional Meadow, a scripted conversation and simulated MCP examples. Refresh or reset clears its browser memory. See the [static demo evidence](evidence/stage-08a-public-demo.md).
+
 **Stage 06B is complete.** The native Sourashtra speaker who contributed the lessons rated all 18 offline responses Correct. The review included one unseen prediction. The [evaluation report](docs/evaluation-report.md) and [evidence record](evidence/stage-06b-native-evaluation.md) describe the results and limits.
 
 **Stage 06A** verified the local release on Python 3.13.17 and Node 24.15.0. Keep the existing Git history private. Review the [release record](evidence/stage-06a-release-readiness.md) and [public hosting requirements](docs/stage-08a-hosting.md) before distribution.
